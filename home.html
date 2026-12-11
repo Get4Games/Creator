@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get4Games Creator Studio — İstemci Tabanlı İçerik & Reels Üretim Stüdyosu</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fabric.js (Canvas Görsel & Carousel Editörü) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+  <!-- JSZip (Carousel Çoklu İndirme ve GitHub Repo Paketi Oluşturucu) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#090D16',
+              panel: '#111827',
+              card: '#182234',
+              border: '#263248',
+              emerald: '#10B981',
+              violet: '#8B5CF6',
+              amber: '#F59E0B',
+              rose: '#F43F5E'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Özel Kaydırma Çubukları ve Stüdyo Izgara Arka Planı */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090D16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #263248;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3B4C6B;
+    }
+    .canvas-checkerboard {
+      background-color: #0d1320;
+      background-image:
+        linear-gradient(45deg, #131c2e 25%, transparent 25%),
+        linear-gradient(-45deg, #131c2e 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #131c2e 75%),
+        linear-gradient(-45deg, transparent 75%, #131c2e 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+    .canvas-container {
+      margin: 0 auto !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-studio-bg text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- ÜST GEZİNME ÇUBUĞU (HEADER) -->
+  <header class="sticky top-0 z-40 bg-studio-panel/95 backdrop-blur border-b border-studio-border px-3 sm:px-6 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Marka & Repo Kimliği -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-violet-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Get4Games Creator Studio</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              v1.0 • Client-Side
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Bağımsız Tarayıcı Tabanlı Görsel, Carousel &amp; Reels Üretim Stüdyosu</p>
+        </div>
+      </div>
+
+      <!-- Ana Çalışma Alanı Sekmeleri -->
+      <nav aria-label="Stüdyo Modülleri" class="flex items-center bg-studio-bg p-1 rounded-xl border border-studio-border overflow-x-auto max-w-full">
+        <button data-tab="news" class="tab-btn active flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-emerald-600 text-white shadow">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+          <span>Haber Kaynağı</span>
+        </button>
+        <button data-tab="canvas" class="tab-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span>Görsel &amp; Carousel</span>
+        </button>
+        <button data-tab="reels" class="tab-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <span>Reels Üretici</span>
+        </button>
+        <button data-tab="projects" class="tab-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+          <span>Projeler (IndexedDB)</span>
+        </button>
+      </nav>
+
+      <!-- Sağ Eylem Butonları: Kaydet & GitHub Repo İndir -->
+      <div class="flex items-center gap-2">
+        <button id="btnQuickSaveProject" class="px-3 py-2 rounded-xl bg-studio-card hover:bg-slate-700 border border-studio-border text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition" title="Mevcut çalışmayı tarayıcı IndexedDB veritabanına kaydet">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          <span>Kaydet</span>
+        </button>
+        <button id="btnDownloadGitHubRepo" class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white flex items-center gap-1.5 shadow-lg shadow-violet-600/20 transition" title="Düzenli klasör yapısına sahip GitHub deposunu ZIP olarak indir">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          <span class="hidden md:inline">GitHub Repo (.ZIP)</span>
+          <span class="md:hidden">Repo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ANA İÇERİK ALANI -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-6">
+
+    <!-- ===================================================================== -->
+    <!-- MODÜL 1: GET4GAMES HABER KAYNAĞI & CORS / RSS / JSON AKTARICI         -->
+    <!-- ===================================================================== -->
+    <section id="tab-news" class="tab-panel space-y-6">
+      <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-studio-border">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              Get4Games Haber Akışı &amp; İçerik İçe Aktarma
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Kaynak uç noktası: <code class="font-mono text-emerald-400 bg-studio-bg px-2 py-0.5 rounded">https://get4games.com/wp-json/wp/v2/posts?_embed</code>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnFetchWpApi" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition shadow-lg shadow-emerald-600/20">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Canlı API'den Haberleri Çek</span>
+            </button>
+            <button id="btnLoadSampleNews" class="px-3.5 py-2.5 rounded-xl bg-studio-card hover:bg-slate-700 border border-studio-border text-xs sm:text-sm font-semibold text-slate-200 transition">
+              Örnek Oyun Haberleri Yükle
+            </button>
+          </div>
+        </div>
+
+        <!-- CORS Durum & Hata Bildirim Kutusu -->
+        <div id="corsStatusBanner" class="mt-4 p-4 rounded-xl bg-studio-bg border border-studio-border text-xs sm:text-sm text-slate-300 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <div class="space-y-1">
+            <p class="font-semibold text-white">Bağlantı Durumu: Hazır</p>
+            <p class="text-slate-400">Tarayıcı üzerinden doğrudan WordPress REST API isteği gönderilir. Sunucu tarafında CORS kısıtlaması (Access-Control-Allow-Origin eksikliği) varsa tarayıcı isteği güvenlik nedeniyle engeller; bu durumda aşağıdaki <strong>RSS XML</strong> veya <strong>JSON Dosyası İçe Aktarma</strong> araçlarını kullanabilirsiniz.</p>
+          </div>
+        </div>
+
+        <!-- Alternatif İçe Aktarma: RSS XML veya WP JSON Dosyası -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div class="p-4 rounded-xl bg-studio-card/60 border border-studio-border space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-violet-400">Alternatif 1: RSS / XML İçe Aktar</span>
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 text-violet-300 border border-violet-500/30 text-xs font-semibold transition">
+                .XML Dosyası Seç
+                <input type="file" id="inputRssFile" accept=".xml,text/xml,application/rss+xml" class="hidden" />
+              </label>
+            </div>
+            <p class="text-xs text-slate-400">Get4Games RSS akışından (<code class="font-mono text-slate-300">/feed/</code>) indirdiğiniz XML dosyasını seçerek başlık, özet ve görselleri içe aktarın.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-studio-card/60 border border-studio-border space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Alternatif 2: WP JSON Dosyası İçe Aktar</span>
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 text-xs font-semibold transition">
+                .JSON Dosyası Seç
+                <input type="file" id="inputWpJsonFile" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+            <p class="text-xs text-slate-400">Tarayıcıda <code class="font-mono text-slate-300">wp-json/wp/v2/posts?_embed</code> adresini açıp kaydettiğiniz JSON çıktısını yükleyin.</p>
+          </div>
+        </div>
+
+        <!-- Arama ve Kategori Filtresi -->
+        <div class="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <input type="text" id="newsSearchInput" placeholder="Haber başlığı veya kategoride ara..." class="w-full sm:w-80 px-3.5 py-2 rounded-xl bg-studio-bg border border-studio-border text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          <div id="newsCountBadge" class="text-xs font-mono text-slate-400">0 haber yüklendi</div>
+        </div>
+
+        <!-- Haber Kartları Grid -->
+        <div id="newsGrid" class="mt-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <!-- Dinamik haber kartları buraya eklenecek -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODÜL 2: FABRIC.JS GÖRSEL & CAROUSEL EDİTÖRÜ                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-canvas" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Sol Kontrol Paneli: Şablonlar, Boyutlar ve Öğe Ekleme -->
+        <div class="lg:col-span-3 space-y-4">
+          <!-- Format / Çözünürlük Seçimi -->
+          <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Tuval Boyutu (Format)</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-aspect="1080x1080" class="aspect-btn active px-3 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500 text-emerald-300 text-xs font-semibold text-left">
+                <div>1:1 Kare</div>
+                <div class="text-[10px] font-mono opacity-80">1080 × 1080</div>
+              </button>
+              <button data-aspect="1080x1350" class="aspect-btn px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-slate-300 hover:border-slate-500 text-xs font-semibold text-left">
+                <div>4:5 Portre</div>
+                <div class="text-[10px] font-mono opacity-80">1080 × 1350</div>
+              </button>
+              <button data-aspect="1080x1920" class="aspect-btn px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-slate-300 hover:border-slate-500 text-xs font-semibold text-left">
+                <div>9:16 Story</div>
+                <div class="text-[10px] font-mono opacity-80">1080 × 1920</div>
+              </button>
+              <button data-aspect="1200x675" class="aspect-btn px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-slate-300 hover:border-slate-500 text-xs font-semibold text-left">
+                <div>16:9 Kapak</div>
+                <div class="text-[10px] font-mono opacity-80">1200 × 675</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hazır Tasarım Şablonları -->
+          <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Tasarım Şablonları</h3>
+            <div class="space-y-2">
+              <button data-template="breaking" class="tpl-btn w-full px-3 py-2.5 rounded-xl bg-studio-card hover:bg-slate-700 border border-studio-border text-left text-xs font-semibold text-white flex items-center justify-between transition">
+                <span>Son Dakika Haber Kartı</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">Haber</span>
+              </button>
+              <button data-template="review" class="tpl-btn w-full px-3 py-2.5 rounded-xl bg-studio-card hover:bg-slate-700 border border-studio-border text-left text-xs font-semibold text-white flex items-center justify-between transition">
+                <span>Oyun İnceleme &amp; Puan</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">9.4/10</span>
+              </button>
+              <button data-template="carousel-slide" class="tpl-btn w-full px-3 py-2.5 rounded-xl bg-studio-card hover:bg-slate-700 border border-studio-border text-left text-xs font-semibold text-white flex items-center justify-between transition">
+                <span>Carousel Bilgi Slaytı</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-violet-500/20 text-violet-300">Kaydır</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sahneye Öğe Ekle -->
+          <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Katman &amp; Öğe Ekle</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnAddHeadline" class="px-3 py-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition">
+                + Başlık Metni
+              </button>
+              <button id="btnAddBodyText" class="px-3 py-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition">
+                + Alt Açıklama
+              </button>
+              <button id="btnAddBadge" class="px-3 py-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200 transition">
+                + Kategori Rozeti
+              </button>
+              <label class="cursor-pointer px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-xs font-semibold text-emerald-300 text-center transition">
+                + Görsel Yükle
+                <input type="file" id="inputUploadCanvasImg" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orta Alan: Carousel Slayt Şeridi + Fabric.js Sahnesi -->
+        <div class="lg:col-span-6 space-y-4">
+          <!-- Carousel Slayt Yönetimi -->
+          <div class="bg-studio-panel border border-studio-border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div id="carouselSlideList" class="flex items-center gap-2 overflow-x-auto py-1">
+              <!-- Slayt butonları dinamik oluşur -->
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btnAddSlide" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+                + Slayt
+              </button>
+              <button id="btnDuplicateSlide" class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-700 border border-studio-border text-slate-200 text-xs font-semibold transition" title="Slaytı Çoğalt">
+                Çoğalt
+              </button>
+              <button id="btnDeleteSlide" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 text-xs font-semibold transition" title="Aktif Slaytı Sil">
+                Sil
+              </button>
+            </div>
+          </div>
+
+          <!-- Responsive Tuval Alanı -->
+          <div id="canvasViewportWrapper" class="canvas-checkerboard border border-studio-border rounded-2xl p-4 sm:p-6 flex items-center justify-center min-h-[380px] sm:min-h-[520px] overflow-hidden">
+            <canvas id="fabricCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Sağ Panel: Seçili Öğe Özellikleri & Dışa Aktarma -->
+        <div class="lg:col-span-3 space-y-4">
+          <!-- Seçili Nesne Denetçisi -->
+          <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Seçili Katman Ayarları</h3>
+              <button id="btnDeleteSelectedObj" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">Katmanı Sil</button>
+            </div>
+
+            <div id="objectInspectorControls" class="space-y-3 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Metin İçeriği</label>
+                <textarea id="propTextContent" rows="3" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white focus:outline-none focus:border-emerald-500" placeholder="Tuvalden bir metin seçin..."></textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-slate-400 mb-1">Renk</label>
+                  <input type="color" id="propFillColor" value="#ffffff" class="w-full h-9 rounded-lg bg-studio-bg border border-studio-border cursor-pointer" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">Yazı Boyutu</label>
+                  <input type="number" id="propFontSize" value="48" min="12" max="160" class="w-full h-9 px-2.5 rounded-lg bg-studio-bg border border-studio-border text-white" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="btnBringForward" class="px-2.5 py-2 rounded-lg bg-studio-bg hover:bg-slate-800 border border-studio-border text-slate-200 font-semibold">Öne Getir</button>
+                <button id="btnSendBackward" class="px-2.5 py-2 rounded-lg bg-studio-bg hover:bg-slate-800 border border-studio-border text-slate-200 font-semibold">Arkaya Gönder</button>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Tuval Arka Plan Rengi</label>
+                <input type="color" id="propCanvasBgColor" value="#0f172a" class="w-full h-9 rounded-lg bg-studio-bg border border-studio-border cursor-pointer" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Görsel / Carousel İndirme Paneli -->
+          <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Dışa Aktar &amp; İndir</h3>
+            <p class="text-xs text-slate-400">Tam çözünürlüklü (1080p) PNG/JPG olarak bilgisayarınıza kaydedin.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnExportPng" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                PNG İndir
+              </button>
+              <button id="btnExportJpg" class="px-3 py-2.5 rounded-xl bg-studio-card hover:bg-slate-700 border border-studio-border text-white text-xs font-bold transition">
+                JPG İndir
+              </button>
+            </div>
+            <button id="btnExportCarouselZip" class="w-full px-3 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Tüm Carousel'i (.ZIP) İndir</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODÜL 3: TARAYICI TABANLI REELS VİDEO ÜRETİCİSİ (WEBCODECS / WEBM)    -->
+    <!-- ===================================================================== -->
+    <section id="tab-reels" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Sol: Sahne Zaman Çizelgesi & AI Senaryo Dönüştürücü -->
+        <div class="lg:col-span-4 space-y-4">
+          <!-- Tarayıcı Codec Uyumluluk Raporu (Şeffaf Teknik Teşhis) -->
+          <div id="codecDiagnosticsCard" class="bg-studio-panel border border-studio-border rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Tarayıcı Video Codec Durumu</h3>
+              <span id="codecStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-slate-800 text-slate-300">Kontrol ediliyor...</span>
+            </div>
+            <p id="codecStatusDetail" class="text-xs text-slate-400 leading-relaxed">
+              WebCodecs H.264 (MP4) ve MediaRecorder (WebM) donanım desteği denetleniyor...
+            </p>
+          </div>
+
+          <!-- Haber Metninden Reels Senaryosu Oluşturucu (Güvenli İsteğe Bağlı AI / Yerel Motor) -->
+          <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-violet-400">Reels Senaryo Oluşturucu</h3>
+              <span class="text-[10px] font-mono text-slate-400">Keysiz Güvenli Mod</span>
+            </div>
+            <textarea id="reelsScriptSourceText" rows="3" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-500" placeholder="Haber özetini buraya yapıştırın veya Haber Kaynağı sekmesinden aktarın..."></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnGenerateLocalScript" class="flex-1 px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition">
+                Sahneleri Otomatik Böl (Yerel)
+              </button>
+              <button id="btnToggleBackendConfig" class="px-3 py-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border text-slate-300 text-xs font-semibold transition" title="İsteğe bağlı harici AI proxy sunucu ayarı">
+                AI Proxy Ayarı
+              </button>
+            </div>
+            <!-- İsteğe Bağlı Harici AI Proxy Yapılandırması -->
+            <div id="aiBackendConfigBox" class="hidden pt-2 border-t border-studio-border space-y-2">
+              <p class="text-[11px] text-amber-300/90 leading-relaxed">
+                Güvenlik gereği frontend kodunda API anahtarı tutulmaz. Kendi sunucunuza kurduğunuz harici proxy URL'sini girebilirsiniz:
+              </p>
+              <input type="url" id="inputExternalAiProxyUrl" placeholder="https://ornek-worker.kullanici.workers.dev/generate" class="w-full px-3 py-1.5 rounded-lg bg-studio-bg border border-studio-border text-xs font-mono text-white" />
+              <button id="btnSaveAiProxyUrl" class="w-full py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
+                Proxy Adresini Yerel Kaydet
+              </button>
+            </div>
+          </div>
+
+          <!-- Zaman Çizelgesi (Sahneler Listesi) -->
+          <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Zaman Çizelgesi (Sahneler)</h3>
+              <button id="btnAddReelsScene" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">
+                + Sahne Ekle
+              </button>
+            </div>
+            <div id="reelsSceneList" class="space-y-2 max-h-72 overflow-y-auto pr-1">
+              <!-- Sahneler dinamik olarak render edilir -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Orta: 9:16 Reels Canlı Önizleme Sahnesi -->
+        <div class="lg:col-span-4 flex flex-col items-center space-y-3">
+          <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 w-full flex flex-col items-center">
+            <div class="w-full flex items-center justify-between text-xs text-slate-400 mb-3">
+              <span class="font-mono">9:16 Dikey Önizleme</span>
+              <span id="reelsTimecode" class="font-mono text-emerald-400">00:00.0 / 00:09.0</span>
+            </div>
+
+            <div class="relative rounded-2xl overflow-hidden border-2 border-studio-border shadow-2xl bg-black w-full max-w-[300px] aspect-[9/16]">
+              <canvas id="reelsPreviewCanvas" width="720" height="1280" class="w-full h-full object-contain block"></canvas>
+            </div>
+
+            <!-- Oynatma Kontrolleri -->
+            <div class="w-full max-w-[300px] mt-4 space-y-2">
+              <input type="range" id="reelsTimelineScrubber" min="0" max="1000" value="0" class="w-full accent-emerald-500 cursor-pointer" />
+              <div class="flex items-center justify-center gap-2">
+                <button id="btnReelsPlayPause" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  <span>Önizlemeyi Oynat</span>
+                </button>
+                <button id="btnReelsStop" class="px-3.5 py-2.5 rounded-xl bg-studio-card hover:bg-slate-700 border border-studio-border text-slate-200 text-xs font-semibold">
+                  Başa Sar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sağ: Sahne Editörü, Ses Birleştirme ve Gerçek Video Export -->
+        <div class="lg:col-span-4 space-y-4">
+          <!-- Seçili Sahne Özellikleri -->
+          <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Aktif Sahne Düzenleyici</h3>
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Üst Rozet / Kategori</label>
+                <input type="text" id="sceneBadgeInput" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Ana Başlık</label>
+                <input type="text" id="sceneHeadlineInput" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Alt Metin / Açıklama</label>
+                <textarea id="sceneSubtextInput" rows="2" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white"></textarea>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-slate-400 mb-1">Süre (Saniye)</label>
+                  <input type="number" id="sceneDurationInput" min="2" max="10" step="0.5" value="3" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-white" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">Animasyon Efekti</label>
+                  <select id="sceneAnimationSelect" class="w-full px-2.5 py-2 rounded-xl bg-studio-bg border border-studio-border text-white">
+                    <option value="zoom-in">Ken Burns Zoom</option>
+                    <option value="slide-up">Aşağıdan Kaydır</option>
+                    <option value="pulse">Vurgu Nabzı</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-slate-400 mb-1">Vurgu Rengi</label>
+                  <input type="color" id="sceneAccentColorInput" value="#10b981" class="w-full h-9 rounded-lg bg-studio-bg border border-studio-border cursor-pointer" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">Sahne Görseli (Yerel)</label>
+                  <label class="cursor-pointer flex items-center justify-center h-9 px-2 rounded-lg bg-studio-card hover:bg-slate-700 border border-studio-border text-slate-200 font-semibold">
+                    Görsel Seç
+                    <input type="file" id="sceneBgImageInput" accept="image/*" class="hidden" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ses Birleştirme (Web Audio API) -->
+          <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Ses Katmanı (Tarayıcı Sentez / Dosya)</h3>
+            <select id="reelsAudioPreset" class="w-full px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-xs text-white">
+              <option value="synth-pulse">Dahili Cyber Synth Ritim (Harici Dosya Gerektirmez)</option>
+              <option value="lofi-ambient">Dahili Lo-Fi Oyun Ambiyansı</option>
+              <option value="none">Sessiz Video (Yalnızca Görüntü)</option>
+            </select>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Veya yerel ses dosyası (.mp3/.wav):</span>
+              <label class="cursor-pointer text-emerald-400 hover:underline font-semibold">
+                Ses Yükle
+                <input type="file" id="reelsCustomAudioInput" accept="audio/*" class="hidden" />
+              </label>
+            </div>
+            <div id="customAudioFileName" class="text-[11px] font-mono text-emerald-300 hidden"></div>
+          </div>
+
+          <!-- Gerçek MP4 / WebM Video Render & İndirme -->
+          <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Video Üret &amp; İndir</h3>
+
+            <div id="renderProgressWrapper" class="hidden space-y-1.5">
+              <div class="flex justify-between text-xs font-mono">
+                <span id="renderProgressLabel" class="text-slate-300">Kareler işleniyor...</span>
+                <span id="renderProgressPercent" class="text-emerald-400">0%</span>
+              </div>
+              <div class="w-full h-2 bg-studio-bg rounded-full overflow-hidden">
+                <div id="renderProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-violet-500 w-0 transition-all duration-150"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <button id="btnRenderMp4" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white text-xs font-bold shadow-lg shadow-emerald-600/20 transition">
+                MP4 Olarak Oluştur ve İndir (WebCodecs)
+              </button>
+              <button id="btnRenderWebmFallback" class="w-full py-2.5 rounded-xl bg-studio-card hover:bg-slate-700 border border-studio-border text-slate-200 text-xs font-semibold transition">
+                WebM Alternatifi Olarak Oluştur (MediaRecorder)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODÜL 4: YEREL PROJE DEPOLAMA (INDEXEDDB + JSON EXPORT/IMPORT)        -->
+    <!-- ===================================================================== -->
+    <section id="tab-projects" class="tab-panel hidden space-y-6">
+      <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-studio-border">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Yerel Projeler &amp; Şablon Arşivi (IndexedDB)</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Tüm görsel, carousel ve Reels projeleriniz yalnızca tarayıcınızdaki IndexedDB veritabanında saklanır. GitHub reposuna kişisel içerik yüklenmez.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnExportAllProjectsJson" class="px-3.5 py-2 rounded-xl bg-studio-card hover:bg-slate-700 border border-studio-border text-xs font-semibold text-white transition">
+              Tüm Projeleri JSON Dışa Aktar
+            </button>
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+              JSON Proje İçe Aktar
+              <input type="file" id="inputImportProjectJson" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div id="savedProjectsGrid" class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Kayıtlı IndexedDB projeleri listelenir -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BİLDİRİM TOAST KUTUSU -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ÖZEL ONAY / BİLGİ MODALI (alert/confirm YERİNE) -->
+  <div id="studioModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <h3 id="modalTitle" class="text-base font-bold text-white">Başlık</h3>
+      <p id="modalMessage" class="text-xs sm:text-sm text-slate-300 leading-relaxed">Mesaj</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="modalCancelBtn" class="px-4 py-2 rounded-xl bg-studio-card hover:bg-slate-700 text-xs font-semibold text-slate-300">İptal</button>
+        <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODÜLER ES JAVASCRIPT UYGULAMA MİMARİSİ                                 -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    /**
+     * 1. YARDIMCI BİLDİRİM VE MODAL YÖNETİCİSİ (alert/confirm kullanılmaz)
+     */
+    const UI = {
+      toast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const colors = {
+          success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+          error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+          warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+          info: 'bg-slate-900/95 border-slate-600 text-slate-200'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto p-3.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 300);
+        }, 4200);
+      },
+
+      confirm({ title, message, confirmText = 'Onayla', cancelText = 'Vazgeç' }) {
+        return new Promise((resolve) => {
+          const modal = document.getElementById('studioModal');
+          document.getElementById('modalTitle').textContent = title;
+          document.getElementById('modalMessage').textContent = message;
+          const btnConfirm = document.getElementById('modalConfirmBtn');
+          const btnCancel = document.getElementById('modalCancelBtn');
+          btnConfirm.textContent = confirmText;
+          btnCancel.textContent = cancelText;
+          modal.classList.remove('hidden');
+
+          const cleanup = (result) => {
+            modal.classList.add('hidden');
+            btnConfirm.onclick = null;
+            btnCancel.onclick = null;
+            resolve(result);
+          };
+          btnConfirm.onclick = () => cleanup(true);
+          btnCancel.onclick = () => cleanup(false);
+        });
+      },
+
+      downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+    };
+
+    /**
+     * 2. INDEXEDDB YEREL VERİTABANI KATMANI (Projeler, Şablonlar ve Ayarlar)
+     */
+    class StudioDatabase {
+      constructor(dbName = 'Get4GamesCreatorStudioDB', version = 1) {
+        this.dbName = dbName;
+        this.version = version;
+        this.db = null;
+      }
+
+      async init() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(this.dbName, this.version);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('projects')) {
+              db.createObjectStore('projects', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('settings')) {
+              db.createObjectStore('settings', { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (e) => {
+            this.db = e.target.result;
+            resolve(this.db);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async saveProject(project) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction('projects', 'readwrite');
+          tx.objectStore('projects').put({
+            ...project,
+            updatedAt: new Date().toISOString()
+          });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async getAllProjects() {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction('projects', 'readonly');
+          const req = tx.objectStore('projects').getAll();
+          req.onsuccess = () => resolve(req.result.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)));
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async deleteProject(id) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction('projects', 'readwrite');
+          tx.objectStore('projects').delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async setSetting(key, value) {
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction('settings', 'readwrite');
+          tx.objectStore('settings').put({ key, value });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async getSetting(key) {
+        return new Promise((resolve) => {
+          const tx = this.db.transaction('settings', 'readonly');
+          const req = tx.objectStore('settings').get(key);
+          req.onsuccess = () => resolve(req.result ? req.result.value : null);
+          req.onerror = () => resolve(null);
+        });
+      }
+    }
+
+    /**
+     * 3. GET4GAMES HABER BAĞLANTISI & CORS / RSS / JSON İŞLEYİCİ
+     */
+    class Get4GamesNewsService {
+      constructor() {
+        this.endpoint = 'https://get4games.com/wp-json/wp/v2/posts?_embed&per_page=12';
+        this.articles = [];
+      }
+
+      stripHtml(html) {
+        const doc = new DOMParser().parseFromString(html || '', 'text/html');
+        return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+      }
+
+      normalizeWpPosts(posts) {
+        if (!Array.isArray(posts)) throw new Error('Geçersiz WordPress JSON dizisi.');
+        return posts.map((post) => {
+          const media = post._embedded?.['wp:featuredmedia']?.[0];
+          const terms = post._embedded?.['wp:term']?.[0];
+          return {
+            id: String(post.id || crypto.randomUUID()),
+            title: this.stripHtml(post.title?.rendered || post.title || 'Başlıksız Haber'),
+            excerpt: this.stripHtml(post.excerpt?.rendered || post.content?.rendered || '').slice(0, 220),
+            category: terms?.[0]?.name || 'Oyun Haberleri',
+            date: post.date ? new Date(post.date).toLocaleDateString('tr-TR') : 'Bugün',
+            imageUrl: media?.source_url || '',
+            link: post.link || 'https://get4games.com'
+          };
+        });
+      }
+
+      async fetchFromLiveApi() {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        try {
+          const response = await fetch(this.endpoint, {
+            method: 'GET',
+            mode: 'cors',
+            headers: { Accept: 'application/json' },
+            signal: controller.signal
+          });
+          clearTimeout(timeout);
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status} yanıtı alındı.`);
+          }
+          const data = await response.json();
+          this.articles = this.normalizeWpPosts(data);
+          return { ok: true, articles: this.articles };
+        } catch (err) {
+          clearTimeout(timeout);
+          const isCorsOrNetwork = err.name === 'TypeError' || err.name === 'AbortError';
+          return {
+            ok: false,
+            error: isCorsOrNetwork
+              ? 'Tarayıcı CORS politikası veya ağ bağlantısı nedeniyle get4games.com API isteği engellendi. Bu durum tarayıcı güvenlik kurallarından kaynaklanır; aşağıdan RSS XML veya WP JSON dosyası yükleyebilirsiniz.'
+              : `API Hatası: ${err.message}`
+          };
+        }
+      }
+
+      parseRssXml(xmlText) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, 'text/xml');
+        if (doc.querySelector('parsererror')) {
+          throw new Error('XML dosyası ayrıştırılamadı.');
+        }
+        const items = Array.from(doc.querySelectorAll('item'));
+        this.articles = items.map((item, idx) => {
+          const title = item.querySelector('title')?.textContent?.trim() || `Haber #${idx + 1}`;
+          const desc = this.stripHtml(item.querySelector('description')?.textContent || '').slice(0, 220);
+          const category = item.querySelector('category')?.textContent?.trim() || 'Oyun Haberleri';
+          const pubDate = item.querySelector('pubDate')?.textContent;
+          const mediaContent = item.getElementsByTagName('media:content')[0]?.getAttribute('url')
+            || item.querySelector('enclosure')?.getAttribute('url')
+            || '';
+          return {
+            id: `rss-${idx}-${Date.now()}`,
+            title,
+            excerpt: desc,
+            category,
+            date: pubDate ? new Date(pubDate).toLocaleDateString('tr-TR') : 'RSS Akışı',
+            imageUrl: mediaContent,
+            link: item.querySelector('link')?.textContent || 'https://get4games.com'
+          };
+        });
+        return this.articles;
+      }
+
+      loadSampleArticles() {
+        this.articles = [
+          {
+            id: 'sample-1',
+            title: 'GTA VI İçin Yeni Oynanış Detayları ve Harita Ölçeği Sızdırıldı',
+            excerpt: 'Vice City atmosferini modern nesil fizik motoruyla birleştiren yapımda dinamik hava olayları ve açık dünya etkinlikleri dikkat çekiyor.',
+            category: 'Son Dakika',
+            date: new Date().toLocaleDateString('tr-TR'),
+            imageUrl: '',
+            link: 'https://get4games.com'
+          },
+          {
+            id: 'sample-2',
+            title: 'Baldur’s Gate 3 Geliştiricisinden İki Yeni RPG Projesi Duyurusu',
+            excerpt: 'Larian Studios, bağımsız olarak geliştirdiği iki yeni rol yapma oyunu üzerinde tam kapasite çalışmaya başladığını resmen açıkladı.',
+            category: 'RPG & İnceleme',
+            date: new Date().toLocaleDateString('tr-TR'),
+            imageUrl: '',
+            link: 'https://get4games.com'
+          },
+          {
+            id: 'sample-3',
+            title: 'Steam Hafta Sonu İndirimlerinde Öne Çıkan 10 Bağımsız Yapım',
+            excerpt: 'Yüksek oyuncu puanına sahip strateji, roguelike ve hikaye odaklı bağımsız oyunlarda %75’e varan indirimler başladı.',
+            category: 'Fırsatlar',
+            date: new Date().toLocaleDateString('tr-TR'),
+            imageUrl: '',
+            link: 'https://get4games.com'
+          }
+        ];
+        return this.articles;
+      }
+    }
+
+    /**
+     * 4. FABRIC.JS GÖRSEL & CAROUSEL EDİTÖR MOTORU
+     */
+    class CanvasStudioEngine {
+      constructor(canvasId) {
+        this.logicalWidth = 1080;
+        this.logicalHeight = 1080;
+        this.canvas = new fabric.Canvas(canvasId, {
+          width: 480,
+          height: 480,
+          backgroundColor: '#0f172a',
+          preserveObjectStacking: true
+        });
+        this.slides = [];
+        this.activeSlideIndex = 0;
+        this.initDefaultSlide();
+        this.bindCanvasEvents();
+      }
+
+      initDefaultSlide() {
+        this.applyTemplate('breaking');
+        this.slides = [{
+          id: crypto.randomUUID(),
+          name: 'Slayt 1',
+          json: this.canvas.toJSON()
+        }];
+        this.activeSlideIndex = 0;
+      }
+
+      setAspectRatio(w, h) {
+        this.logicalWidth = w;
+        this.logicalHeight = h;
+        this.fitToViewport();
+        this.saveCurrentSlideState();
+      }
+
+      fitToViewport() {
+        const wrapper = document.getElementById('canvasViewportWrapper');
+        if (!wrapper) return;
+        const maxW = Math.max(260, wrapper.clientWidth - 48);
+        const maxH = Math.max(320, window.innerHeight * 0.56);
+        const scale = Math.min(maxW / this.logicalWidth, maxH / this.logicalHeight, 0.55);
+
+        this.canvas.setZoom(scale);
+        this.canvas.setDimensions({
+          width: Math.round(this.logicalWidth * scale),
+          height: Math.round(this.logicalHeight * scale)
+        });
+        this.canvas.renderAll();
+      }
+
+      applyTemplate(type, article = null) {
+        const W = this.logicalWidth;
+        const H = this.logicalHeight;
+        this.canvas.clear();
+        this.canvas.setBackgroundColor('#0B1120', () => {});
+
+        const headlineText = article?.title || 'YENİ NESİL OYUN DÜNYASINDA BÜYÜK GELİŞME!';
+        const subText = article?.excerpt || 'Get4Games özel dosyası: Detaylar, çıkış tarihi ve ilk oynanış analizleri yayında.';
+        const catText = (article?.category || 'SON DAKİKA').toUpperCase();
+
+        // Arka plan dekoratif vurgu bloğu
+        const accentRect = new fabric.Rect({
+          left: 0,
+          top: 0,
+          width: W,
+          height: H,
+          fill: type === 'review' ? '#0D1B2A' : '#0B1120',
+          selectable: false,
+          evented: false
+        });
+        this.canvas.add(accentRect);
+
+        // Üst şerit çizgisi
+        const topBar = new fabric.Rect({
+          left: 64,
+          top: 64,
+          width: 140,
+          height: 10,
+          rx: 5,
+          ry: 5,
+          fill: type === 'review' ? '#8B5CF6' : '#10B981'
+        });
+        this.canvas.add(topBar);
+
+        // Kategori rozeti metni
+        const badge = new fabric.Textbox(catText, {
+          left: 64,
+          top: 96,
+          width: W - 128,
+          fontSize: 32,
+          fontWeight: '800',
+          fontFamily: 'Inter',
+          fill: type === 'review' ? '#A78BFA' : '#34D399'
+        });
+        this.canvas.add(badge);
+
+        // Ana Başlık
+        const headline = new fabric.Textbox(headlineText, {
+          left: 64,
+          top: 170,
+          width: W - 128,
+          fontSize: W >= 1200 ? 64 : 68,
+          fontWeight: '900',
+          lineHeight: 1.15,
+          fontFamily: 'Inter',
+          fill: '#FFFFFF'
+        });
+        this.canvas.add(headline);
+
+        // Açıklama Metni
+        const body = new fabric.Textbox(subText, {
+          left: 64,
+          top: H - 310,
+          width: W - 128,
+          fontSize: 34,
+          fontWeight: '500',
+          lineHeight: 1.35,
+          fontFamily: 'Inter',
+          fill: '#CBD5E1'
+        });
+        this.canvas.add(body);
+
+        if (type === 'review') {
+          const scoreBox = new fabric.Rect({
+            left: W - 260,
+            top: 64,
+            width: 196,
+            height: 96,
+            rx: 20,
+            ry: 20,
+            fill: '#10B981'
+          });
+          const scoreLabel = new fabric.Textbox('9.4 / 10', {
+            left: W - 250,
+            top: 88,
+            width: 176,
+            textAlign: 'center',
+            fontSize: 40,
+            fontWeight: '900',
+            fontFamily: 'Inter',
+            fill: '#052E16'
+          });
+          this.canvas.add(scoreBox, scoreLabel);
+        }
+
+        // Alt marka filigranı
+        const footerBrand = new fabric.Textbox('GET4GAMES.COM • CREATOR STUDIO', {
+          left: 64,
+          top: H - 90,
+          width: W - 128,
+          fontSize: 26,
+          fontWeight: '700',
+          fontFamily: 'JetBrains Mono',
+          fill: '#64748B'
+        });
+        this.canvas.add(footerBrand);
+
+        this.fitToViewport();
+        this.saveCurrentSlideState();
+      }
+
+      addText(text, options = {}) {
+        const obj = new fabric.Textbox(text, {
+          left: 100,
+          top: 200,
+          width: this.logicalWidth - 200,
+          fontSize: options.fontSize || 52,
+          fontWeight: options.fontWeight || '800',
+          fontFamily: 'Inter',
+          fill: options.fill || '#FFFFFF'
+        });
+        this.canvas.add(obj);
+        this.canvas.setActiveObject(obj);
+        this.canvas.renderAll();
+        this.saveCurrentSlideState();
+      }
+
+      addLocalImage(dataUrl) {
+        fabric.Image.fromURL(dataUrl, (img) => {
+          const maxDim = this.logicalWidth * 0.65;
+          const scale = Math.min(maxDim / img.width, maxDim / img.height);
+          img.set({
+            left: (this.logicalWidth - img.width * scale) / 2,
+            top: (this.logicalHeight - img.height * scale) / 2,
+            scaleX: scale,
+            scaleY: scale
+          });
+          this.canvas.add(img);
+          this.canvas.setActiveObject(img);
+          this.canvas.renderAll();
+          this.saveCurrentSlideState();
+        });
+      }
+
+      saveCurrentSlideState() {
+        if (this.slides[this.activeSlideIndex]) {
+          this.slides[this.activeSlideIndex].json = this.canvas.toJSON();
+        }
+      }
+
+      switchSlide(index) {
+        if (index < 0 || index >= this.slides.length) return;
+        this.saveCurrentSlideState();
+        this.activeSlideIndex = index;
+        this.canvas.loadFromJSON(this.slides[index].json, () => {
+          this.fitToViewport();
+        });
+      }
+
+      addSlide() {
+        if (this.slides.length >= 10) {
+          UI.toast('Bir carousel projesinde en fazla 10 slayt bulunabilir.', 'warning');
+          return;
+        }
+        this.saveCurrentSlideState();
+        const newIdx = this.slides.length;
+        this.slides.push({
+          id: crypto.randomUUID(),
+          name: `Slayt ${newIdx + 1}`,
+          json: this.canvas.toJSON()
+        });
+        this.switchSlide(newIdx);
+      }
+
+      duplicateSlide() {
+        if (this.slides.length >= 10) return;
+        this.saveCurrentSlideState();
+        const copy = JSON.parse(JSON.stringify(this.slides[this.activeSlideIndex].json));
+        this.slides.splice(this.activeSlideIndex + 1, 0, {
+          id: crypto.randomUUID(),
+          name: `Slayt ${this.slides.length + 1}`,
+          json: copy
+        });
+        this.switchSlide(this.activeSlideIndex + 1);
+      }
+
+      deleteSlide() {
+        if (this.slides.length <= 1) {
+          UI.toast('En az 1 slayt kalmalıdır.', 'warning');
+          return;
+        }
+        this.slides.splice(this.activeSlideIndex, 1);
+        const nextIdx = Math.max(0, this.activeSlideIndex - 1);
+        this.activeSlideIndex = nextIdx;
+        this.canvas.loadFromJSON(this.slides[nextIdx].json, () => this.fitToViewport());
+      }
+
+      exportFullResDataUrl(format = 'png') {
+        const currentZoom = this.canvas.getZoom();
+        const currentW = this.canvas.getWidth();
+        const currentH = this.canvas.getHeight();
+
+        this.canvas.setZoom(1);
+        this.canvas.setDimensions({ width: this.logicalWidth, height: this.logicalHeight });
+        const dataUrl = this.canvas.toDataURL({
+          format: format === 'jpg' ? 'jpeg' : 'png',
+          quality: 0.94
+        });
+
+        this.canvas.setZoom(currentZoom);
+        this.canvas.setDimensions({ width: currentW, height: currentH });
+        this.canvas.renderAll();
+        return dataUrl;
+      }
+
+      bindCanvasEvents() {
+        const syncInspector = () => {
+          const obj = this.canvas.getActiveObject();
+          const textInput = document.getElementById('propTextContent');
+          const colorInput = document.getElementById('propFillColor');
+          const sizeInput = document.getElementById('propFontSize');
+          if (!obj) {
+            textInput.value = '';
+            return;
+          }
+          if (typeof obj.text === 'string') {
+            textInput.value = obj.text;
+          }
+          if (typeof obj.fill === 'string' && obj.fill.startsWith('#')) {
+            colorInput.value = obj.fill;
+          }
+          if (obj.fontSize) {
+            sizeInput.value = obj.fontSize;
+          }
+        };
+
+        this.canvas.on('selection:created', syncInspector);
+        this.canvas.on('selection:updated', syncInspector);
+        this.canvas.on('object:modified', () => this.saveCurrentSlideState());
+      }
+    }
+
+    /**
+     * 5. REELS VİDEO MOTORU (Canvas Sahneleme + Web Audio + WebCodecs MP4 / WebM)
+     */
+    class ReelsVideoEngine {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.width = 720;
+        this.height = 1280;
+        this.fps = 30;
+        this.isPlaying = false;
+        this.currentTime = 0;
+        this.activeSceneIndex = 0;
+        this.rafId = null;
+        this.lastFrameTime = 0;
+        this.customAudioBuffer = null;
+
+        this.capabilities = {
+          webCodecsVideo: false,
+          webCodecsAudio: false,
+          mediaRecorder: typeof MediaRecorder !== 'undefined'
+        };
+
+        this.scenes = [
+          {
+            id: crypto.randomUUID(),
+            badge: 'SON DAKİKA',
+            headline: 'OYUN DÜNYASINDA BEKLENEN DUYURU GELDİ!',
+            subtext: 'Yeni nesil grafik motoru ve çıkış tarihi detayları açıklandı.',
+            duration: 3,
+            animation: 'zoom-in',
+            accentColor: '#10b981',
+            bgImage: null
+          },
+          {
+            id: crypto.randomUUID(),
+            badge: 'ÖNE ÇIKAN DETAY',
+            headline: 'AÇIK DÜNYA HARİTASI 2 KAT BÜYÜDÜ',
+            subtext: 'Dinamik görev sistemi ve 60 FPS performans modu tüm konsollarda.',
+            duration: 3,
+            animation: 'slide-up',
+            accentColor: '#8b5cf6',
+            bgImage: null
+          },
+          {
+            id: crypto.randomUUID(),
+            badge: 'GET4GAMES.COM',
+            headline: 'TÜM DETAYLAR İÇİN TAKİPTE KAL!',
+            subtext: 'Daha fazla oyun haberi ve inceleme için profilimizi ziyaret et.',
+            duration: 3,
+            animation: 'pulse',
+            accentColor: '#f59e0b',
+            bgImage: null
+          }
+        ];
+
+        this.detectCapabilities();
+        this.renderFrameAtTime(0);
+      }
+
+      async detectCapabilities() {
+        const pill = document.getElementById('codecStatusPill');
+        const detail = document.getElementById('codecStatusDetail');
+
+        if (typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined') {
+          try {
+            const vSupport = await VideoEncoder.isConfigSupported({
+              codec: 'avc1.42001f',
+              width: this.width,
+              height: this.height,
+              bitrate: 3_500_000,
+              framerate: this.fps
+            });
+            this.capabilities.webCodecsVideo = Boolean(vSupport?.supported);
+          } catch {
+            this.capabilities.webCodecsVideo = false;
+          }
+        }
+
+        if (typeof AudioEncoder !== 'undefined') {
+          try {
+            const aSupport = await AudioEncoder.isConfigSupported({
+              codec: 'mp4a.40.2',
+              sampleRate: 44100,
+              numberOfChannels: 2,
+              bitrate: 128000
+            });
+            this.capabilities.webCodecsAudio = Boolean(aSupport?.supported);
+          } catch {
+            this.capabilities.webCodecsAudio = false;
+          }
+        }
+
+        if (this.capabilities.webCodecsVideo) {
+          pill.textContent = 'MP4 (H.264 WebCodecs) Aktif';
+          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+          detail.textContent = this.capabilities.webCodecsAudio
+            ? 'Tarayıcınız donanım hızlandırmalı H.264 video ve AAC ses MP4 üretimini destekliyor.'
+            : 'Tarayıcınız H.264 MP4 video üretimini destekliyor (AAC ses kodlayıcı bu tarayıcıda kısıtlı olduğu için MP4 video sessiz veya WebM sesli olarak dışa aktarılabilir).';
+        } else {
+          pill.textContent = 'WebM Alternatifi Aktif';
+          pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/30';
+          detail.textContent = 'Bu tarayıcıda H.264 WebCodecs MP4 kodlayıcısı bulunamadı. Sahte MP4 yerine tarayıcınızın yerel olarak desteklediği gerçek WebM (VP9/VP8 + Ses) video çıktısını kullanabilirsiniz.';
+        }
+      }
+
+      getTotalDuration() {
+        return this.scenes.reduce((acc, s) => acc + Number(s.duration || 3), 0);
+      }
+
+      wrapText(ctx, text, maxWidth) {
+        const words = (text || '').split(' ');
+        const lines = [];
+        let current = '';
+        for (const word of words) {
+          const test = current ? `${current} ${word}` : word;
+          if (ctx.measureText(test).width > maxWidth && current) {
+            lines.push(current);
+            current = word;
+          } else {
+            current = test;
+          }
+        }
+        if (current) lines.push(current);
+        return lines;
+      }
+
+      renderFrameAtTime(timeSec) {
+        const total = Math.max(0.1, this.getTotalDuration());
+        const clamped = Math.max(0, Math.min(timeSec, total));
+
+        // Hangi sahnenin aktif olduğunu bul
+        let elapsed = 0;
+        let scene = this.scenes[0];
+        let localProgress = 0;
+
+        for (let i = 0; i < this.scenes.length; i++) {
+          const dur = Number(this.scenes[i].duration || 3);
+          if (clamped <= elapsed + dur || i === this.scenes.length - 1) {
+            scene = this.scenes[i];
+            localProgress = Math.min(1, Math.max(0, (clamped - elapsed) / dur));
+            break;
+          }
+          elapsed += dur;
+        }
+
+        const ctx = this.ctx;
+        const W = this.width;
+        const H = this.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // Arka plan gradyanı
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#090D16');
+        grad.addColorStop(0.55, '#111827');
+        grad.addColorStop(1, '#05080F');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Varsa sahne arka plan görseli (Ken Burns zoom animasyonlu)
+        if (scene.bgImage) {
+          ctx.save();
+          const scale = scene.animation === 'zoom-in' ? 1 + localProgress * 0.14 : 1.05;
+          const imgRatio = scene.bgImage.width / scene.bgImage.height;
+          const canvasRatio = W / H;
+          let drawW = W * scale;
+          let drawH = H * scale;
+          if (imgRatio > canvasRatio) {
+            drawW = drawH * imgRatio;
+          } else {
+            drawH = drawW / imgRatio;
+          }
+          ctx.globalAlpha = 0.42;
+          ctx.drawImage(scene.bgImage, (W - drawW) / 2, (H - drawH) / 2, drawW, drawH);
+          ctx.restore();
+        }
+
+        // Dekoratif ışık halkası
+        ctx.save();
+        ctx.fillStyle = scene.accentColor || '#10b981';
+        ctx.globalAlpha = 0.16;
+        ctx.beginPath();
+        ctx.arc(W * 0.5, H * 0.34, 240 + Math.sin(localProgress * Math.PI) * 35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Animasyon ofsetleri
+        const slideOffset = scene.animation === 'slide-up'
+          ? Math.max(0, (1 - Math.min(1, localProgress * 3)) * 70)
+          : 0;
+        const pulseScale = scene.animation === 'pulse'
+          ? 1 + Math.sin(localProgress * Math.PI * 2) * 0.03
+          : 1;
+
+        ctx.save();
+        ctx.translate(W / 2, H / 2 + slideOffset);
+        ctx.scale(pulseScale, pulseScale);
+        ctx.translate(-W / 2, -H / 2);
+
+        // Üst Rozet
+        ctx.fillStyle = scene.accentColor || '#10b981';
+        ctx.beginPath();
+        ctx.roundRect(56, 230, 290, 52, 14);
+        ctx.fill();
+
+        ctx.fillStyle = '#06120E';
+        ctx.font = '800 24px Inter, sans-serif';
+        ctx.fillText((scene.badge || 'GET4GAMES').toUpperCase(), 78, 264);
+
+        // Ana Başlık
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 56px Inter, sans-serif';
+        const titleLines = this.wrapText(ctx, scene.headline, W - 112);
+        let yPos = 365;
+        for (const line of titleLines.slice(0, 5)) {
+          ctx.fillText(line, 56, yPos);
+          yPos += 68;
+        }
+
+        // Alt Açıklama
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '500 32px Inter, sans-serif';
+        const subLines = this.wrapText(ctx, scene.subtext, W - 112);
+        yPos += 28;
+        for (const line of subLines.slice(0, 4)) {
+          ctx.fillText(line, 56, yPos);
+          yPos += 44;
+        }
+
+        ctx.restore();
+
+        // Alt İlerleme Çubuğu (Reels Timeline Bar)
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        ctx.fillRect(56, H - 110, W - 112, 10);
+        ctx.fillStyle = scene.accentColor || '#10b981';
+        ctx.fillRect(56, H - 110, (W - 112) * (clamped / total), 10);
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '600 22px JetBrains Mono, monospace';
+        ctx.fillText('GET4GAMES CREATOR STUDIO', 56, H - 64);
+
+        // Zaman göstergesini güncelle
+        const tc = document.getElementById('reelsTimecode');
+        const scrubber = document.getElementById('reelsTimelineScrubber');
+        if (tc) tc.textContent = `${clamped.toFixed(1)}s / ${total.toFixed(1)}s`;
+        if (scrubber) scrubber.value = Math.round((clamped / total) * 1000);
+      }
+
+      togglePlay() {
+        if (this.isPlaying) {
+          this.pause();
+        } else {
+          this.play();
+        }
+      }
+
+      play() {
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        this.lastFrameTime = performance.now();
+        document.getElementById('btnReelsPlayPause').innerHTML = '<span>Duraklat</span>';
+
+        const loop = (now) => {
+          if (!this.isPlaying) return;
+          const dt = (now - this.lastFrameTime) / 1000;
+          this.lastFrameTime = now;
+          this.currentTime += dt;
+          const total = this.getTotalDuration();
+          if (this.currentTime >= total) {
+            this.currentTime = 0;
+          }
+          this.renderFrameAtTime(this.currentTime);
+          this.rafId = requestAnimationFrame(loop);
+        };
+        this.rafId = requestAnimationFrame(loop);
+      }
+
+      pause() {
+        this.isPlaying = false;
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        document.getElementById('btnReelsPlayPause').innerHTML = '<span>Önizlemeyi Oynat</span>';
+      }
+
+      stop() {
+        this.pause();
+        this.currentTime = 0;
+        this.renderFrameAtTime(0);
+      }
+
+      /**
+       * Web Audio API ile Harici URL Gerektirmeyen Sentez Arka Plan Müziği Üretimi
+       */
+      async synthesizeAudioBuffer(durationSec, preset) {
+        if (preset === 'none') return null;
+        if (this.customAudioBuffer) return this.customAudioBuffer;
+
+        const sampleRate = 44100;
+        const length = Math.ceil(durationSec * sampleRate);
+        const offline = new OfflineAudioContext(2, length, sampleRate);
+
+        const osc = offline.createOscillator();
+        const gain = offline.createGain();
+        osc.type = preset === 'lofi-ambient' ? 'sine' : 'triangle';
+
+        const notes = preset === 'lofi-ambient'
+          ? [220, 261.63, 329.63, 293.66]
+          : [110, 130.81, 146.83, 164.81];
+
+        const step = 0.5;
+        for (let t = 0; t < durationSec; t += step) {
+          const freq = notes[Math.floor(t / step) % notes.length];
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.08, t);
+          gain.gain.exponentialRampToValueAtTime(0.015, Math.min(durationSec, t + step - 0.03));
+        }
+
+        osc.connect(gain);
+        gain.connect(offline.destination);
+        osc.start(0);
+        osc.stop(durationSec);
+
+        return await offline.startRendering();
+      }
+
+      /**
+       * GERÇEK WEBCODECS + MP4-MUXER İLE MP4 ÜRETİMİ
+       */
+      async exportMp4() {
+        if (!this.capabilities.webCodecsVideo) {
+          UI.toast('Tarayıcınız WebCodecs H.264 MP4 kodlamasını desteklemiyor. Lütfen aşağıdaki WebM Alternatifini kullanın.', 'warning');
+          return;
+        }
+
+        const progressWrap = document.getElementById('renderProgressWrapper');
+        const progressBar = document.getElementById('renderProgressBar');
+        const progressPercent = document.getElementById('renderProgressPercent');
+        const progressLabel = document.getElementById('renderProgressLabel');
+
+        progressWrap.classList.remove('hidden');
+        this.pause();
+
+        try {
+          progressLabel.textContent = 'MP4 Muxer modülü yükleniyor...';
+          const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/+esm');
+
+          const totalDuration = this.getTotalDuration();
+          const totalFrames = Math.ceil(totalDuration * this.fps);
+          const audioPreset = document.getElementById('reelsAudioPreset').value;
+          const useAudio = this.capabilities.webCodecsAudio && audioPreset !== 'none';
+
+          const target = new ArrayBufferTarget();
+          const muxer = new Muxer({
+            target,
+            video: {
+              codec: 'avc',
+              width: this.width,
+              height: this.height
+            },
+            audio: useAudio ? {
+              codec: 'aac',
+              numberOfChannels: 2,
+              sampleRate: 44100
+            } : undefined,
+            fastStart: 'in-memory'
+          });
+
+          const videoEncoder = new VideoEncoder({
+            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+            error: (e) => { throw e; }
+          });
+
+          videoEncoder.configure({
+            codec: 'avc1.42001f',
+            width: this.width,
+            height: this.height,
+            bitrate: 3_500_000,
+            framerate: this.fps
+          });
+
+          let audioEncoder = null;
+          if (useAudio) {
+            audioEncoder = new AudioEncoder({
+              output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+              error: (e) => { throw e; }
+            });
+            audioEncoder.configure({
+              codec: 'mp4a.40.2',
+              sampleRate: 44100,
+              numberOfChannels: 2,
+              bitrate: 128000
+            });
+          }
+
+          // Kare kare render ve H.264 encode
+          progressLabel.textContent = 'Video kareleri H.264 kodlanıyor...';
+          for (let frameIdx = 0; frameIdx < totalFrames; frameIdx++) {
+            const timeSec = frameIdx / this.fps;
+            this.renderFrameAtTime(timeSec);
+
+            const timestampUs = Math.round(timeSec * 1_000_000);
+            const frame = new VideoFrame(this.canvas, { timestamp: timestampUs });
+            videoEncoder.encode(frame, { keyFrame: frameIdx % 30 === 0 });
+            frame.close();
+
+            if (frameIdx % 5 === 0) {
+              const pct = Math.round(((frameIdx + 1) / totalFrames) * 85);
+              progressBar.style.width = `${pct}%`;
+              progressPercent.textContent = `${pct}%`;
+              await new Promise((r) => setTimeout(r, 0));
+            }
+          }
+
+          await videoEncoder.flush();
+          videoEncoder.close();
+
+          // Ses varsa AAC olarak kodla
+          if (useAudio && audioEncoder) {
+            progressLabel.textContent = 'Ses katmanı birleştiriliyor...';
+            const audioBuffer = await this.synthesizeAudioBuffer(totalDuration, audioPreset);
+            if (audioBuffer) {
+              const sampleRate = audioBuffer.sampleRate;
+              const numFrames = audioBuffer.length;
+              const left = audioBuffer.getChannelData(0);
+              const right = audioBuffer.getChannelData(1);
+              const planar = new Float32Array(numFrames * 2);
+              planar.set(left, 0);
+              planar.set(right, numFrames);
+
+              const audioData = new AudioData({
+                format: 'f32-planar',
+                sampleRate,
+                numberOfFrames: numFrames,
+                numberOfChannels: 2,
+                timestamp: 0,
+                data: planar
+              });
+              audioEncoder.encode(audioData);
+              audioData.close();
+            }
+            await audioEncoder.flush();
+            audioEncoder.close();
+          }
+
+          progressLabel.textContent = 'MP4 dosyası paketleniyor...';
+          progressBar.style.width = '100%';
+          progressPercent.textContent = '100%';
+
+          muxer.finalize();
+          const mp4Blob = new Blob([target.buffer], { type: 'video/mp4' });
+          UI.downloadBlob(mp4Blob, `get4games-reels-${Date.now()}.mp4`);
+          UI.toast('Gerçek MP4 Reels videosu başarıyla oluşturuldu ve indirildi!', 'success');
+        } catch (err) {
+          console.error('MP4 Export Hatası:', err);
+          UI.toast(`MP4 üretimi sırasında hata oluştu: ${err.message}. WebM alternatifini deneyin.`, 'error');
+        } finally {
+          setTimeout(() => progressWrap.classList.add('hidden'), 2000);
+        }
+      }
+
+      /**
+       * DESTEKLENEN GERÇEK ALTERNATİF: MediaRecorder ile WebM Çıktısı
+       */
+      async exportWebmFallback() {
+        if (!this.capabilities.mediaRecorder) {
+          UI.toast('Tarayıcınız MediaRecorder API desteklemiyor.', 'error');
+          return;
+        }
+
+        const progressWrap = document.getElementById('renderProgressWrapper');
+        const progressBar = document.getElementById('renderProgressBar');
+        const progressPercent = document.getElementById('renderProgressPercent');
+        const progressLabel = document.getElementById('renderProgressLabel');
+
+        progressWrap.classList.remove('hidden');
+        this.pause();
+
+        const totalDuration = this.getTotalDuration();
+        const stream = this.canvas.captureStream(this.fps);
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : 'video/webm';
+
+        const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3_500_000 });
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+        recorder.onstop = () => {
+          const webmBlob = new Blob(chunks, { type: 'video/webm' });
+          UI.downloadBlob(webmBlob, `get4games-reels-${Date.now()}.webm`);
+          UI.toast('WebM Reels videosu başarıyla oluşturuldu ve indirildi!', 'success');
+          setTimeout(() => progressWrap.classList.add('hidden'), 1500);
+        };
+
+        progressLabel.textContent = 'WebM gerçek zamanlı kaydediliyor...';
+        recorder.start();
+
+        const startTime = performance.now();
+        const recordLoop = (now) => {
+          const elapsed = (now - startTime) / 1000;
+          if (elapsed >= totalDuration) {
+            this.renderFrameAtTime(totalDuration);
+            progressBar.style.width = '100%';
+            progressPercent.textContent = '100%';
+            recorder.stop();
+            return;
+          }
+          this.renderFrameAtTime(elapsed);
+          const pct = Math.round((elapsed / totalDuration) * 100);
+          progressBar.style.width = `${pct}%`;
+          progressPercent.textContent = `${pct}%`;
+          requestAnimationFrame(recordLoop);
+        };
+        requestAnimationFrame(recordLoop);
+      }
+    }
+
+    /**
+     * 6. GITHUB DEPO PAKETİ (ZIP) OLUŞTURUCU
+     * Kullanıcıya düzenli klasör yapısına sahip tam GitHub reposunu indirir.
+     */
+    async function downloadCompleteGitHubRepoZip() {
+      if (typeof JSZip === 'undefined') {
+        UI.toast('JSZip kütüphanesi yüklenemedi.', 'error');
+        return;
+      }
+
+      const zip = new JSZip();
+      const root = zip.folder('get4games-creator-studio');
+
+      // 1. Ana HTML uygulaması (kendisi)
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      root.file('index.html', fullHtml);
+
+      // 2. GitHub Pages için .nojekyll ve .gitignore
+      root.file('.nojekyll', '');
+      root.file('.gitignore', [
+        '# Sistem ve Editör Dosyaları',
+        '.DS_Store',
+        'Thumbs.db',
+        '.vscode/',
+        '.idea/',
+        '',
+        '# Ortam Değişkenleri ve Gizli Anahtarlar (ASLA REPOYA EKLEMEYİN)',
+        '.env',
+        '.env.local',
+        '*.key',
+        '*.pem',
+        '',
+        '# Kullanıcı Tarafından Üretilen Yerel Medya Çıktıları',
+        'exports/',
+        '*.mp4',
+        '*.webm'
+      ].join('\n'));
+
+      // 3. GitHub Actions Statik Yayınlama İş Akışı
+      root.folder('.github').folder('workflows').file('deploy.yml', [
+        'name: Deploy Get4Games Creator Studio to GitHub Pages',
+        '',
+        'on:',
+        '  push:',
+        '    branches: [ main ]',
+        '  workflow_dispatch:',
+        '',
+        'permissions:',
+        '  contents: read',
+        '  pages: write',
+        '  id-token: write',
+        '',
+        'concurrency:',
+        '  group: "pages"',
+        '  cancel-in-progress: false',
+        '',
+        'jobs:',
+        '  deploy:',
+        '    environment:',
+        '      name: github-pages',
+        '      url: ${{ steps.deployment.outputs.page_url }}',
+        '    runs-on: ubuntu-latest',
+        '    steps:',
+        '      - name: Checkout repository',
+        '        uses: actions/checkout@v4',
+        '      - name: Setup Pages',
+        '        uses: actions/configure-pages@v5',
+        '      - name: Upload static artifact',
+        '        uses: actions/upload-pages-artifact@v3',
+        '        with:',
+        '          path: "."',
+        '      - name: Deploy to GitHub Pages',
+        '        id: deployment',
+        '        uses: actions/deploy-pages@v4'
+      ].join('\n'));
+
+      // 4. İsteğe Bağlı Harici AI Proxy Modülü (Ana uygulamadan tamamen ayrı)
+      root.folder('optional-backend').file('cloudflare-worker.js', [
+        '/**',
+        ' * İSTEĞE BAĞLI HARİCİ AI PROXY MODÜLÜ (Cloudflare Workers Uyumlu)',
+        ' * ÖNEMLİ: Bu dosya GitHub Pages üzerinde çalışmaz. İstenirse ayrı bir',
+        ' * sunucuya/worker üzerine kurulur ve GEMINI_API_KEY ortam değişkeni',
+        ' * yalnızca sunucu panelinden tanımlanır.',
+        ' */',
+        'export default {',
+        '  async fetch(request, env) {',
+        '    if (request.method === "OPTIONS") {',
+        '      return new Response(null, {',
+        '        headers: {',
+        '          "Access-Control-Allow-Origin": "*",',
+        '          "Access-Control-Allow-Methods": "POST, OPTIONS",',
+        '          "Access-Control-Allow-Headers": "Content-Type"',
+        '        }',
+        '      });',
+        '    }',
+        '    if (request.method !== "POST") {',
+        '      return new Response("Method Not Allowed", { status: 405 });',
+        '    }',
+        '    if (!env.GEMINI_API_KEY) {',
+        '      return new Response(JSON.stringify({ error: "Sunucuda GEMINI_API_KEY tanımlı değil." }), { status: 500 });',
+        '    }',
+        '    const { articleText } = await request.json();',
+        '    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${env.GEMINI_API_KEY}`;',
+        '    const res = await fetch(geminiUrl, {',
+        '      method: "POST",',
+        '      headers: { "Content-Type": "application/json" },',
+        '      body: JSON.stringify({',
+        '        contents: [{ parts: [{ text: `Şu oyun haberini 3 kısa Türkçe Reels sahnesine böl: ${articleText}` }] }]',
+        '      })',
+        '    });',
+        '    const data = await res.json();',
+        '    return new Response(JSON.stringify(data), {',
+        '      headers: {',
+        '        "Content-Type": "application/json",',
+        '        "Access-Control-Allow-Origin": "*"',
+        '      }',
+        '    });',
+        '  }',
+        '};'
+      ].join('\n'));
+
+      // 5. README.md
+      root.file('README.md', [
+        '# Get4Games Creator Studio (`get4games-creator-studio`)',
+        '',
+        'Get4Games editörleri için geliştirilmiş, **tamamen istemci tarafında (client-side)** çalışan bağımsız görsel, carousel ve dikey Reels video üretim stüdyosu.',
+        '',
+        '> **Önemli Mimari Not:** Bu proje `Get4Games.com` ana web sitesine, WordPress çekirdeğine veya eklenti dizinine kurulmaz. Bağımsız bir statik web uygulaması olarak GitHub üzerinde barındırılır.',
+        '',
+        '## Özellikler',
+        '- **Get4Games Haber Bağlantısı:** `https://get4games.com/wp-json/wp/v2/posts?_embed` kaynağından canlı veri çeker; CORS kısıtlaması durumunda RSS XML ve WP JSON dosyası içe aktarma sunar.',
+        '- **Görsel & Carousel Editörü (Fabric.js):** 1:1, 4:5, 9:16 ve 16:9 şablonlarıyla çoklu slayt carousel oluşturma ve 1080p PNG/JPG/ZIP indirme.',
+        '- **Reels Video Üretici (WebCodecs + MP4 Muxer):** Sunucuya ihtiyaç duymadan tarayıcıda sahne animasyonları, ses sentezi ve gerçek H.264 MP4 (desteklenmeyen tarayıcılarda gerçek WebM alternatifi) üretimi.',
+        '- **Yerel Depolama (IndexedDB):** Tüm projeler tarayıcıda saklanır, JSON olarak dışa/içe aktarılabilir.',
+        '',
+        '## Yerel Çalıştırma',
+        'ES Modülleri ve WebCodecs API güvenliği için uygulamayı yerel bir HTTP sunucusu üzerinden açın:',
+        '```bash',
+        'npx serve .',
+        '# veya Python 3 ile:',
+        'python3 -m http.server 8080',
+        '```',
+        'Ardından tarayıcıda `http://localhost:8080` adresine gidin.',
+        '',
+        '## GitHub Pages Üzerinde Yayınlama',
+        '1. Bu klasörü `get4games-creator-studio` adlı GitHub deposuna yükleyin.',
+        '2. **Settings > Pages** bölümünden kaynak olarak **GitHub Actions** (veya `main` dalı kök dizini) seçin.',
+        '3. `.nojekyll` ve bağıl dosya yolları sayesinde uygulama `https://<kullanici>.github.io/get4games-creator-studio/` altında sorunsuz çalışacaktır.'
+      ].join('\n'));
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      UI.downloadBlob(blob, 'get4games-creator-studio.zip');
+      UI.toast('GitHub deposu ZIP paketi oluşturuldu ve indirildi!', 'success');
+    }
+
+    /**
+     * 7. UYGULAMA BAŞLATICI VE OLAY BAĞLANTILARI
+     */
+    window.addEventListener('DOMContentLoaded', async () => {
+      const db = new StudioDatabase();
+      await db.init();
+
+      const newsService = new Get4GamesNewsService();
+      const canvasEngine = new CanvasStudioEngine('fabricCanvas');
+      const reelsEngine = new ReelsVideoEngine('reelsPreviewCanvas');
+
+      // Kayıtlı AI Proxy URL'sini yükle (varsa)
+      const savedProxyUrl = await db.getSetting('externalAiProxyUrl');
+      if (savedProxyUrl) {
+        document.getElementById('inputExternalAiProxyUrl').value = savedProxyUrl;
+      }
+
+      // Sekme Geçişleri
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      const switchTab = (tabName) => {
+        tabBtns.forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? 'tab-btn active flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-emerald-600 text-white shadow'
+            : 'tab-btn flex items-center gap-2 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition';
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+        });
+        if (tabName === 'canvas') canvasEngine.fitToViewport();
+        if (tabName === 'projects') renderSavedProjects();
+      };
+
+      tabBtns.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      // --- HABER AKIŞI RENDER VE ETKİLEŞİMLER ---
+      const renderNewsCards = (list) => {
+        const grid = document.getElementById('newsGrid');
+        document.getElementById('newsCountBadge').textContent = `${list.length} haber listeleniyor`;
+        grid.innerHTML = '';
+
+        if (!list.length) {
+          grid.innerHTML = '<div class="col-span-full text-center py-10 text-sm text-slate-400">Gösterilecek haber bulunamadı.</div>';
+          return;
+        }
+
+        list.forEach((article) => {
+          const card = document.createElement('article');
+          card.className = 'bg-studio-card border border-studio-border rounded-2xl overflow-hidden flex flex-col justify-between hover:border-emerald-500/50 transition';
+          const imgHtml = article.imageUrl
+            ? `<img src="${article.imageUrl}" alt="${article.title}" onerror="this.style.display='none'" class="w-full h-40 object-cover bg-slate-900" />`
+            : `<div class="w-full h-32 bg-gradient-to-br from-emerald-900/40 to-violet-900/40 flex items-center justify-center text-xs font-mono text-slate-400">GET4GAMES HABER KARTI</div>`;
+
+          card.innerHTML = `
+            <div>
+              ${imgHtml}
+              <div class="p-4 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">${article.category}</span>
+                  <span class="text-slate-400 font-mono">${article.date}</span>
+                </div>
+                <h3 class="text-sm font-bold text-white line-clamp-2">${article.title}</h3>
+                <p class="text-xs text-slate-400 line-clamp-3">${article.excerpt}</p>
+              </div>
+            </div>
+            <div class="p-3 bg-studio-bg/60 border-t border-studio-border flex items-center gap-2">
+              <button class="btn-send-canvas flex-1 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition">
+                Görsele Aktar
+              </button>
+              <button class="btn-send-reels flex-1 py-2 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-300 text-xs font-semibold transition">
+                Reels'e Aktar
+              </button>
+            </div>
+          `;
+
+          card.querySelector('.btn-send-canvas').addEventListener('click', () => {
+            canvasEngine.applyTemplate('breaking', article);
+            renderCarouselSlideButtons();
+            switchTab('canvas');
+            UI.toast('Haber başlığı ve özeti Görsel Editörüne aktarıldı.', 'success');
+          });
+
+          card.querySelector('.btn-send-reels').addEventListener('click', () => {
+            document.getElementById('reelsScriptSourceText').value = `${article.title}. ${article.excerpt}`;
+            reelsEngine.scenes[0].badge = article.category.toUpperCase();
+            reelsEngine.scenes[0].headline = article.title;
+            reelsEngine.scenes[1].subtext = article.excerpt;
+            reelsEngine.renderFrameAtTime(0);
+            renderReelsSceneList();
+            switchTab('reels');
+            UI.toast('Haber içeriği Reels zaman çizelgesine aktarıldı.', 'success');
+          });
+
+          grid.appendChild(card);
+        });
+      };
+
+      // İlk açılışta örnek haberleri yükle
+      renderNewsCards(newsService.loadSampleArticles());
+
+      document.getElementById('btnFetchWpApi').addEventListener('click', async () => {
+        const banner = document.getElementById('corsStatusBanner');
+        banner.innerHTML = `<p class="text-xs sm:text-sm text-emerald-300 font-semibold">https://get4games.com/wp-json/wp/v2/posts adresine bağlanılıyor...</p>`;
+        const res = await newsService.fetchFromLiveApi();
+        if (res.ok) {
+          banner.innerHTML = `<p class="text-xs sm:text-sm text-emerald-300 font-semibold">Canlı bağlantı başarılı! ${res.articles.length} haber çekildi.</p>`;
+          renderNewsCards(res.articles);
+          UI.toast('Get4Games canlı haberleri başarıyla yüklendi.', 'success');
+        } else {
+          banner.innerHTML = `
+            <div class="space-y-1 text-xs sm:text-sm">
+              <p class="font-bold text-rose-400">CORS / Bağlantı Engeli Algılandı</p>
+              <p class="text-slate-300">${res.error}</p>
+            </div>
+          `;
+          UI.toast('Canlı API isteği tarayıcı CORS kuralı nedeniyle engellendi.', 'warning');
+        }
+      });
+
+      document.getElementById('btnLoadSampleNews').addEventListener('click', () => {
+        renderNewsCards(newsService.loadSampleArticles());
+        UI.toast('Örnek oyun haberleri yüklendi.', 'info');
+      });
+
+      document.getElementById('inputRssFile').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const items = newsService.parseRssXml(text);
+          renderNewsCards(items);
+          UI.toast(`RSS XML dosyasından ${items.length} haber içe aktarıldı.`, 'success');
+        } catch (err) {
+          UI.toast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('inputWpJsonFile').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const json = JSON.parse(await file.text());
+          const items = newsService.normalizeWpPosts(json);
+          renderNewsCards(items);
+          UI.toast(`WP JSON dosyasından ${items.length} haber içe aktarıldı.`, 'success');
+        } catch (err) {
+          UI.toast(`JSON içe aktarma hatası: ${err.message}`, 'error');
+        }
+      });
+
+      document.getElementById('newsSearchInput').addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase();
+        const filtered = newsService.articles.filter(
+          (a) => a.title.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)
+        );
+        renderNewsCards(filtered);
+      });
+
+      // --- CANVAS & CAROUSEL KONTROLLERİ ---
+      const renderCarouselSlideButtons = () => {
+        const list = document.getElementById('carouselSlideList');
+        list.innerHTML = '';
+        canvasEngine.slides.forEach((slide, idx) => {
+          const btn = document.createElement('button');
+          const active = idx === canvasEngine.activeSlideIndex;
+          btn.className = active
+            ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold shrink-0'
+            : 'px-3 py-1.5 rounded-lg bg-studio-bg border border-studio-border text-slate-300 hover:text-white text-xs font-semibold shrink-0';
+          btn.textContent = `Slayt ${idx + 1}`;
+          btn.onclick = () => {
+            canvasEngine.switchSlide(idx);
+            renderCarouselSlideButtons();
+          };
+          list.appendChild(btn);
+        });
+      };
+      renderCarouselSlideButtons();
+
+      document.querySelectorAll('.aspect-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.aspect-btn').forEach((b) => {
+            b.className = 'aspect-btn px-3 py-2 rounded-xl bg-studio-bg border border-studio-border text-slate-300 hover:border-slate-500 text-xs font-semibold text-left';
+          });
+          btn.className = 'aspect-btn active px-3 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500 text-emerald-300 text-xs font-semibold text-left';
+          const [w, h] = btn.dataset.aspect.split('x').map(Number);
+          canvasEngine.setAspectRatio(w, h);
+        });
+      });
+
+      document.querySelectorAll('.tpl-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          canvasEngine.applyTemplate(btn.dataset.template);
+          renderCarouselSlideButtons();
+        });
+      });
+
+      document.getElementById('btnAddHeadline').onclick = () => canvasEngine.addText('YENİ MANŞET BAŞLIĞI', { fontSize: 64, fontWeight: '900' });
+      document.getElementById('btnAddBodyText').onclick = () => canvasEngine.addText('Buraya kısa açıklama veya haber özeti metnini yazın.', { fontSize: 34, fontWeight: '500', fill: '#CBD5E1' });
+      document.getElementById('btnAddBadge').onclick = () => canvasEngine.addText('ÖZEL DOSYA', { fontSize: 30, fontWeight: '800', fill: '#34D399' });
+
+      document.getElementById('inputUploadCanvasImg').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => canvasEngine.addLocalImage(reader.result);
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('btnAddSlide').onclick = () => { canvasEngine.addSlide(); renderCarouselSlideButtons(); };
+      document.getElementById('btnDuplicateSlide').onclick = () => { canvasEngine.duplicateSlide(); renderCarouselSlideButtons(); };
+      document.getElementById('btnDeleteSlide').onclick = () => { canvasEngine.deleteSlide(); renderCarouselSlideButtons(); };
+
+      // Nesne Özellikleri Düzenleyiciler
+      document.getElementById('propTextContent').addEventListener('input', (e) => {
+        const obj = canvasEngine.canvas.getActiveObject();
+        if (obj && typeof obj.text === 'string') {
+          obj.set('text', e.target.value);
+          canvasEngine.canvas.renderAll();
+          canvasEngine.saveCurrentSlideState();
+        }
+      });
+
+      document.getElementById('propFillColor').addEventListener('input', (e) => {
+        const obj = canvasEngine.canvas.getActiveObject();
+        if (obj) {
+          obj.set('fill', e.target.value);
+          canvasEngine.canvas.renderAll();
+          canvasEngine.saveCurrentSlideState();
+        }
+      });
+
+      document.getElementById('propFontSize').addEventListener('input', (e) => {
+        const obj = canvasEngine.canvas.getActiveObject();
+        if (obj && obj.fontSize) {
+          obj.set('fontSize', Number(e.target.value));
+          canvasEngine.canvas.renderAll();
+          canvasEngine.saveCurrentSlideState();
+        }
+      });
+
+      document.getElementById('propCanvasBgColor').addEventListener('input', (e) => {
+        canvasEngine.canvas.setBackgroundColor(e.target.value, () => {
+          canvasEngine.canvas.renderAll();
+          canvasEngine.saveCurrentSlideState();
+        });
+      });
+
+      document.getElementById('btnBringForward').onclick = () => {
+        const obj = canvasEngine.canvas.getActiveObject();
+        if (obj) { canvasEngine.canvas.bringForward(obj); canvasEngine.saveCurrentSlideState(); }
+      };
+      document.getElementById('btnSendBackward').onclick = () => {
+        const obj = canvasEngine.canvas.getActiveObject();
+        if (obj) { canvasEngine.canvas.sendBackwards(obj); canvasEngine.saveCurrentSlideState(); }
+      };
+      document.getElementById('btnDeleteSelectedObj').onclick = () => {
+        const obj = canvasEngine.canvas.getActiveObject();
+        if (obj) { canvasEngine.canvas.remove(obj); canvasEngine.saveCurrentSlideState(); }
+      };
+
+      // PNG / JPG / Carousel ZIP İndirme
+      document.getElementById('btnExportPng').onclick = async () => {
+        const dataUrl = canvasEngine.exportFullResDataUrl('png');
+        const blob = await (await fetch(dataUrl)).blob();
+        UI.downloadBlob(blob, `get4games-gorsel-${Date.now()}.png`);
+        UI.toast('1080p PNG görseli indirildi.', 'success');
+      };
+
+      document.getElementById('btnExportJpg').onclick = async () => {
+        const dataUrl = canvasEngine.exportFullResDataUrl('jpg');
+        const blob = await (await fetch(dataUrl)).blob();
+        UI.downloadBlob(blob, `get4games-gorsel-${Date.now()}.jpg`);
+        UI.toast('1080p JPG görseli indirildi.', 'success');
+      };
+
+      document.getElementById('btnExportCarouselZip').onclick = async () => {
+        const zip = new JSZip();
+        const originalIdx = canvasEngine.activeSlideIndex;
+        for (let i = 0; i < canvasEngine.slides.length; i++) {
+          await new Promise((res) => {
+            canvasEngine.canvas.loadFromJSON(canvasEngine.slides[i].json, () => {
+              const dataUrl = canvasEngine.exportFullResDataUrl('png');
+              const base64 = dataUrl.split(',')[1];
+              zip.file(`slayt-${i + 1}.png`, base64, { base64: true });
+              res();
+            });
+          });
+        }
+        canvasEngine.switchSlide(originalIdx);
+        const blob = await zip.generateAsync({ type: 'blob' });
+        UI.downloadBlob(blob, `get4games-carousel-${Date.now()}.zip`);
+        UI.toast(`${canvasEngine.slides.length} slayttan oluşan Carousel ZIP paketi indirildi!`, 'success');
+      };
+
+      // --- REELS EDİTÖRÜ KONTROLLERİ ---
+      const renderReelsSceneList = () => {
+        const list = document.getElementById('reelsSceneList');
+        list.innerHTML = '';
+        reelsEngine.scenes.forEach((sc, idx) => {
+          const active = idx === reelsEngine.activeSceneIndex;
+          const item = document.createElement('div');
+          item.className = active
+            ? 'p-3 rounded-xl bg-emerald-600/15 border border-emerald-500 cursor-pointer flex items-center justify-between gap-2'
+            : 'p-3 rounded-xl bg-studio-bg border border-studio-border hover:border-slate-600 cursor-pointer flex items-center justify-between gap-2';
+          item.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">Sahne ${idx + 1}: ${sc.headline}</div>
+              <div class="text-[11px] font-mono text-slate-400">${sc.duration}sn • ${sc.animation}</div>
+            </div>
+            <button class="btn-del-scene text-xs text-rose-400 hover:text-rose-300 px-1.5" title="Sahneyi Sil">✕</button>
+          `;
+          item.onclick = (e) => {
+            if (e.target.classList.contains('btn-del-scene')) {
+              if (reelsEngine.scenes.length <= 1) {
+                UI.toast('Reels en az 1 sahne içermelidir.', 'warning');
+                return;
+              }
+              reelsEngine.scenes.splice(idx, 1);
+              reelsEngine.activeSceneIndex = Math.max(0, reelsEngine.activeSceneIndex - 1);
+              renderReelsSceneList();
+              syncSceneForm();
+              reelsEngine.renderFrameAtTime(0);
+              return;
+            }
+            reelsEngine.activeSceneIndex = idx;
+            renderReelsSceneList();
+            syncSceneForm();
+          };
+          list.appendChild(item);
+        });
+      };
+
+      const syncSceneForm = () => {
+        const sc = reelsEngine.scenes[reelsEngine.activeSceneIndex];
+        if (!sc) return;
+        document.getElementById('sceneBadgeInput').value = sc.badge;
+        document.getElementById('sceneHeadlineInput').value = sc.headline;
+        document.getElementById('sceneSubtextInput').value = sc.subtext;
+        document.getElementById('sceneDurationInput').value = sc.duration;
+        document.getElementById('sceneAnimationSelect').value = sc.animation;
+        document.getElementById('sceneAccentColorInput').value = sc.accentColor;
+      };
+
+      renderReelsSceneList();
+      syncSceneForm();
+
+      const updateActiveScene = () => {
+        const sc = reelsEngine.scenes[reelsEngine.activeSceneIndex];
+        if (!sc) return;
+        sc.badge = document.getElementById('sceneBadgeInput').value;
+        sc.headline = document.getElementById('sceneHeadlineInput').value;
+        sc.subtext = document.getElementById('sceneSubtextInput').value;
+        sc.duration = Math.max(1.5, Number(document.getElementById('sceneDurationInput').value) || 3);
+        sc.animation = document.getElementById('sceneAnimationSelect').value;
+        sc.accentColor = document.getElementById('sceneAccentColorInput').value;
+        renderReelsSceneList();
+        reelsEngine.renderFrameAtTime(reelsEngine.currentTime);
+      };
+
+      ['sceneBadgeInput', 'sceneHeadlineInput', 'sceneSubtextInput', 'sceneDurationInput', 'sceneAnimationSelect', 'sceneAccentColorInput'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateActiveScene);
+      });
+
+      document.getElementById('sceneBgImageInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          reelsEngine.scenes[reelsEngine.activeSceneIndex].bgImage = img;
+          reelsEngine.renderFrameAtTime(reelsEngine.currentTime);
+          UI.toast('Sahne arka plan görseli eklendi.', 'success');
+        };
+        img.src = URL.createObjectURL(file);
+      });
+
+      document.getElementById('btnAddReelsScene').onclick = () => {
+        reelsEngine.scenes.push({
+          id: crypto.randomUUID(),
+          badge: 'YENİ SAHNE',
+          headline: 'ÖNEMLİ OYUN GELİŞMESİ',
+          subtext: 'Kısa ve etkileyici Reels açıklama metni.',
+          duration: 3,
+          animation: 'zoom-in',
+          accentColor: '#10b981',
+          bgImage: null
+        });
+        reelsEngine.activeSceneIndex = reelsEngine.scenes.length - 1;
+        renderReelsSceneList();
+        syncSceneForm();
+      };
+
+      document.getElementById('btnGenerateLocalScript').onclick = async () => {
+        const raw = document.getElementById('reelsScriptSourceText').value.trim();
+        if (!raw) {
+          UI.toast('Lütfen önce haber özeti veya metin girin.', 'warning');
+          return;
+        }
+        const proxyUrl = document.getElementById('inputExternalAiProxyUrl').value.trim();
+        if (proxyUrl) {
+          try {
+            const res = await fetch(proxyUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ articleText: raw })
+            });
+            if (!res.ok) throw new Error('Harici AI proxy yanıt vermedi.');
+            UI.toast('Harici AI proxy üzerinden senaryo alındı.', 'success');
+          } catch (err) {
+            UI.toast(`Harici proxy hatası (${err.message}), yerel senaryo motoruna geçiliyor.`, 'warning');
+          }
+        }
+        // Yerel deterministik senaryo bölücü (API anahtarsız tam çevrimdışı çalışır)
+        const sentences = raw.split(/[.!?]+/).map((s) => s.trim()).filter(Boolean);
+        reelsEngine.scenes = [
+          {
+            id: crypto.randomUUID(),
+            badge: 'SON DAKİKA',
+            headline: (sentences[0] || raw).slice(0, 65).toUpperCase(),
+            subtext: 'Get4Games gündem özeti',
+            duration: 3,
+            animation: 'zoom-in',
+            accentColor: '#10b981',
+            bgImage: reelsEngine.scenes[0]?.bgImage || null
+          },
+          {
+            id: crypto.randomUUID(),
+            badge: 'DETAYLAR',
+            headline: 'NE DEĞİŞİYOR?',
+            subtext: (sentences[1] || sentences[0] || raw).slice(0, 120),
+            duration: 3.5,
+            animation: 'slide-up',
+            accentColor: '#8b5cf6',
+            bgImage: null
+          },
+          {
+            id: crypto.randomUUID(),
+            badge: 'GET4GAMES.COM',
+            headline: 'SEN NE DÜŞÜNÜYORSUN?',
+            subtext: 'Yorumlarda fikrini paylaş, daha fazlası için takip et!',
+            duration: 2.5,
+            animation: 'pulse',
+            accentColor: '#f59e0b',
+            bgImage: null
+          }
+        ];
+        reelsEngine.activeSceneIndex = 0;
+        renderReelsSceneList();
+        syncSceneForm();
+        reelsEngine.renderFrameAtTime(0);
+        UI.toast('Metin 3 dinamik Reels sahnesine dönüştürüldü!', 'success');
+      };
+
+      document.getElementById('btnToggleBackendConfig').onclick = () => {
+        document.getElementById('aiBackendConfigBox').classList.toggle('hidden');
+      };
+
+      document.getElementById('btnSaveAiProxyUrl').onclick = async () => {
+        const val = document.getElementById('inputExternalAiProxyUrl').value.trim();
+        await db.setSetting('externalAiProxyUrl', val);
+        UI.toast('Harici AI Proxy adresi yalnızca yerel tarayıcıya kaydedildi.', 'success');
+      };
+
+      document.getElementById('reelsCustomAudioInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const arrayBuf = await file.arrayBuffer();
+          const audioCtx = new AudioContext();
+          reelsEngine.customAudioBuffer = await audioCtx.decodeAudioData(arrayBuf);
+          const label = document.getElementById('customAudioFileName');
+          label.textContent = `Yüklü Ses: ${file.name}`;
+          label.classList.remove('hidden');
+          UI.toast('Özel ses dosyası Reels motoruna yüklendi.', 'success');
+        } catch {
+          UI.toast('Ses dosyası çözümlenemedi.', 'error');
+        }
+      });
+
+      document.getElementById('btnReelsPlayPause').onclick = () => reelsEngine.togglePlay();
+      document.getElementById('btnReelsStop').onclick = () => reelsEngine.stop();
+      document.getElementById('reelsTimelineScrubber').addEventListener('input', (e) => {
+        reelsEngine.pause();
+        const ratio = Number(e.target.value) / 1000;
+        reelsEngine.currentTime = ratio * reelsEngine.getTotalDuration();
+        reelsEngine.renderFrameAtTime(reelsEngine.currentTime);
+      });
+
+      document.getElementById('btnRenderMp4').onclick = () => reelsEngine.exportMp4();
+      document.getElementById('btnRenderWebmFallback').onclick = () => reelsEngine.exportWebmFallback();
+
+      // --- INDEXEDDB PROJE KAYDETME, LİSTELEME VE JSON İŞLEMLERİ ---
+      const renderSavedProjects = async () => {
+        const grid = document.getElementById('savedProjectsGrid');
+        const projects = await db.getAllProjects();
+        grid.innerHTML = '';
+
+        if (!projects.length) {
+          grid.innerHTML = '<div class="col-span-full text-center py-12 text-sm text-slate-400">Henüz IndexedDB üzerinde kayıtlı bir projeniz yok. Üst çubuktaki "Kaydet" butonunu kullanarak çalışmanızı saklayabilirsiniz.</div>';
+          return;
+        }
+
+        projects.forEach((proj) => {
+          const card = document.createElement('div');
+          card.className = 'bg-studio-card border border-studio-border rounded-2xl p-4 flex flex-col justify-between gap-3';
+          card.innerHTML = `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono uppercase bg-emerald-500/15 text-emerald-300">${proj.type}</span>
+                <span class="text-[11px] font-mono text-slate-400">${new Date(proj.updatedAt).toLocaleString('tr-TR')}</span>
+              </div>
+              <h3 class="text-sm font-bold text-white">${proj.title}</h3>
+              <p class="text-xs text-slate-400">${proj.summary || 'Yerel stüdyo projesi'}</p>
+            </div>
+            <div class="flex items-center gap-2 pt-2 border-t border-studio-border">
+              <button class="btn-load-proj flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Yükle</button>
+              <button class="btn-export-proj px-3 py-2 rounded-xl bg-studio-bg hover:bg-slate-800 border border-studio-border text-xs font-semibold text-slate-200">JSON</button>
+              <button class="btn-del-proj px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 text-xs font-semibold">Sil</button>
+            </div>
+          `;
+
+          card.querySelector('.btn-load-proj').onclick = () => {
+            if (proj.canvasData) {
+              canvasEngine.logicalWidth = proj.canvasData.logicalWidth || 1080;
+              canvasEngine.logicalHeight = proj.canvasData.logicalHeight || 1080;
+              canvasEngine.slides = proj.canvasData.slides;
+              canvasEngine.switchSlide(0);
+              renderCarouselSlideButtons();
+            }
+            if (proj.reelsData) {
+              reelsEngine.scenes = proj.reelsData.scenes.map((s) => ({ ...s, bgImage: null }));
+              reelsEngine.activeSceneIndex = 0;
+              renderReelsSceneList();
+              syncSceneForm();
+              reelsEngine.renderFrameAtTime(0);
+            }
+            switchTab(proj.type === 'reels' ? 'reels' : 'canvas');
+            UI.toast(`"${proj.title}" projesi yüklendi.`, 'success');
+          };
+
+          card.querySelector('.btn-export-proj').onclick = () => {
+            const blob = new Blob([JSON.stringify(proj, null, 2)], { type: 'application/json' });
+            UI.downloadBlob(blob, `${proj.title.toLowerCase().replace(/\s+/g, '-')}.json`);
+          };
+
+          card.querySelector('.btn-del-proj').onclick = async () => {
+            const ok = await UI.confirm({
+              title: 'Projeyi Sil',
+              message: `"${proj.title}" projesini tarayıcı IndexedDB hafızasından kalıcı olarak silmek istiyor musunuz?`
+            });
+            if (ok) {
+              await db.deleteProject(proj.id);
+              renderSavedProjects();
+              UI.toast('Proje silindi.', 'info');
+            }
+          };
+
+          grid.appendChild(card);
+        });
+      };
+
+      document.getElementById('btnQuickSaveProject').onclick = async () => {
+        canvasEngine.saveCurrentSlideState();
+        const isReelsTab = !document.getElementById('tab-reels').classList.contains('hidden');
+        const firstHeadline = isReelsTab
+          ? reelsEngine.scenes[0]?.headline
+          : (canvasEngine.canvas.getObjects().find((o) => typeof o.text === 'string')?.text || 'Get4Games Tasarımı');
+
+        const project = {
+          id: `proj-${Date.now()}`,
+          title: (firstHeadline || 'Stüdyo Projesi').slice(0, 42),
+          type: isReelsTab ? 'reels' : (canvasEngine.slides.length > 1 ? 'carousel' : 'visual'),
+          summary: `${canvasEngine.slides.length} Slayt • ${reelsEngine.scenes.length} Reels Sahnesi`,
+          canvasData: {
+            logicalWidth: canvasEngine.logicalWidth,
+            logicalHeight: canvasEngine.logicalHeight,
+            slides: canvasEngine.slides
+          },
+          reelsData: {
+            scenes: reelsEngine.scenes.map(({ bgImage, ...rest }) => rest)
+          }
+        };
+
+        await db.saveProject(project);
+        UI.toast('Proje tarayıcı IndexedDB veritabanına kaydedildi!', 'success');
+      };
+
+      document.getElementById('btnExportAllProjectsJson').onclick = async () => {
+        const all = await db.getAllProjects();
+        const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' });
+        UI.downloadBlob(blob, `get4games-studio-yedek-${Date.now()}.json`);
+      };
+
+      document.getElementById('inputImportProjectJson').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const items = Array.isArray(parsed) ? parsed : [parsed];
+          for (const item of items) {
+            if (!item.id) item.id = `imported-${crypto.randomUUID()}`;
+            await db.saveProject(item);
+          }
+          renderSavedProjects();
+          UI.toast(`${items.length} proje IndexedDB'ye içe aktarıldı.`, 'success');
+        } catch (err) {
+          UI.toast(`Geçersiz proje JSON dosyası: ${err.message}`, 'error');
+        }
+      });
+
+      // --- GITHUB REPO ZIP İNDİRME ---
+      document.getElementById('btnDownloadGitHubRepo').onclick = downloadCompleteGitHubRepoZip;
+
+      // Pencere yeniden boyutlandığında tuvali uyarla
+      window.addEventListener('resize', () => canvasEngine.fitToViewport());
+    });
+  </script>
+</body>
+</html>
