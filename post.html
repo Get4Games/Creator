@@ -331,18 +331,58 @@
             </div>
           </div>
 
-          <!-- 2. Sahne Zaman Çizelgesi (3 Sahne) -->
+          <!-- 2. Intro (Açılış) & Outro (Kapanış CTA) Ayarları -->
+          <div class="p-3 rounded-xl bg-studio-950 border border-zinc-800 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">2. Intro (Açılış) &amp; Outro (Kapanış CTA)</h3>
+              <span class="text-[10px] text-violet-300 font-semibold">Otomatik Geometri &amp; Ses Geçişi</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <!-- Intro Kutusu -->
+              <div class="p-2.5 rounded-xl bg-studio-900 border border-zinc-800 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-300 cursor-pointer">
+                    <input id="introEnabledCheckbox" type="checkbox" checked class="accent-violet-500 rounded" />
+                    <span>🎬 Intro (Açılış)</span>
+                  </label>
+                  <div class="flex items-center gap-1">
+                    <span class="text-[10px] text-zinc-400">Süre:</span>
+                    <input id="introDurationInput" type="number" step="0.5" min="1" max="5" value="2" class="w-12 px-1 py-0.5 rounded bg-studio-950 border border-zinc-700 text-[11px] text-white text-center" />
+                  </div>
+                </div>
+                <input id="introTaglineInput" type="text" value="GET4GAMES SUNAR" placeholder="Açılış üst etiketi" class="w-full px-2 py-1 rounded-lg bg-studio-950 border border-zinc-800 text-[11px] font-bold text-white" />
+              </div>
+
+              <!-- Outro Kutusu -->
+              <div class="p-2.5 rounded-xl bg-studio-900 border border-zinc-800 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-amber-300 cursor-pointer">
+                    <input id="outroEnabledCheckbox" type="checkbox" checked class="accent-violet-500 rounded" />
+                    <span>🏁 Outro (Kapanış)</span>
+                  </label>
+                  <div class="flex items-center gap-1">
+                    <span class="text-[10px] text-zinc-400">Süre:</span>
+                    <input id="outroDurationInput" type="number" step="0.5" min="1.5" max="6" value="2.5" class="w-12 px-1 py-0.5 rounded bg-studio-950 border border-zinc-700 text-[11px] text-white text-center" />
+                  </div>
+                </div>
+                <input id="outroTitleInput" type="text" value="GET4GAMES.COM" placeholder="Kapanış marka başlığı" class="w-full px-2 py-1 rounded-lg bg-studio-950 border border-zinc-800 text-[11px] font-bold text-white" />
+                <input id="outroCtaInput" type="text" value="Daha fazla oyun haberi &amp; inceleme için takip et!" placeholder="Kapanış çağrı metni" class="w-full px-2 py-1 rounded-lg bg-studio-950 border border-zinc-800 text-[11px] text-zinc-300" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Sahne Zaman Çizelgesi (3 Sahne) -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">2. Video Sahneleri (Başlık, Özet &amp; Görsel)</h3>
-              <span id="reelsTotalDurationBadge" class="text-[11px] font-mono font-bold text-violet-400">Toplam: 12.0 sn</span>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">3. Video Sahneleri (Başlık, Özet &amp; Görsel)</h3>
+              <span id="reelsTotalDurationBadge" class="text-[11px] font-mono font-bold text-violet-400">Toplam: 16.5 sn</span>
             </div>
             <div id="reelsScenesList" class="flex flex-col gap-1.5 max-h-[250px] overflow-y-auto pr-1">
               <!-- JS ile doldurulur -->
             </div>
           </div>
 
-          <!-- 3. Ses Motoru -->
+          <!-- 4. Ses Motoru -->
           <div class="p-2.5 rounded-xl bg-studio-950 border border-zinc-800 flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold text-white flex items-center gap-1.5">
@@ -1349,6 +1389,20 @@ Kategori: ${article.category}
         this.beatStep = 0;
         this.eqLevels = new Array(16).fill(0.25);
 
+        this.intro = {
+          enabled: true,
+          duration: 2.0,
+          tagline: 'GET4GAMES SUNAR',
+          headline: 'Get4Games AI Reels Stüdyosu'
+        };
+
+        this.outro = {
+          enabled: true,
+          duration: 2.5,
+          title: 'GET4GAMES.COM',
+          cta: 'Daha fazla oyun haberi & inceleme için takip et!'
+        };
+
         this.scenes = [
           { id: 0, duration: 4, title: 'Get4Games AI Reels Stüdyosu', subtitle: 'Yapay zeka tarafından oluşturulan haber özeti, animasyonlu geometrik grafikler ve ses motoru.', imageUrl: '', loadedImg: null },
           { id: 1, duration: 4, title: 'ÖNE ÇIKAN DETAYLAR', subtitle: 'Haber metnindeki tüm görseller ve manşetler dikey sahnelere otomatik uyarlanır.', imageUrl: '', loadedImg: null },
@@ -1356,8 +1410,45 @@ Kategori: ${article.category}
         ];
       }
 
+      getTimelineSegments() {
+        const segments = [];
+        if (this.intro && this.intro.enabled) {
+          segments.push({
+            type: 'intro',
+            segmentIdx: segments.length,
+            duration: Math.max(1, Number(this.intro.duration) || 2),
+            title: this.intro.headline || this.scenes[0]?.title || 'GET4GAMES',
+            subtitle: this.intro.tagline || 'GET4GAMES SUNAR',
+            loadedImg: this.scenes[0]?.loadedImg || null
+          });
+        }
+        this.scenes.forEach((sc, idx) => {
+          segments.push({
+            type: 'scene',
+            segmentIdx: segments.length,
+            sceneIndex: idx,
+            duration: Math.max(2, Number(sc.duration) || 4),
+            title: sc.title,
+            subtitle: sc.subtitle,
+            loadedImg: sc.loadedImg
+          });
+        });
+        if (this.outro && this.outro.enabled) {
+          segments.push({
+            type: 'outro',
+            segmentIdx: segments.length,
+            duration: Math.max(1.5, Number(this.outro.duration) || 2.5),
+            title: this.outro.title || 'GET4GAMES.COM',
+            subtitle: this.outro.cta || 'Daha fazla oyun haberi için takip et!',
+            loadedImg: this.scenes[this.scenes.length - 1]?.loadedImg || this.scenes[0]?.loadedImg || null
+          });
+        }
+        return segments;
+      }
+
       getTotalDuration() {
-        return this.scenes.reduce((acc, s) => acc + (Number(s.duration) || 4), 0);
+        const total = this.getTimelineSegments().reduce((acc, seg) => acc + (Number(seg.duration) || 0), 0);
+        return total > 0 ? total : 12;
       }
 
       /**
@@ -1366,51 +1457,105 @@ Kategori: ${article.category}
       getSynthConfig(mode) {
         if (mode === 'cinematic') {
           return {
-            stepSec: 0.42,
+            stepSec: 0.5,
             waveform: 'sine',
-            peakGain: 0.11,
-            notes: [110.0, 130.81, 146.83, 164.81, 196.0, 164.81, 146.83, 130.81]
+            notes: [146.83, 174.61, 220.0, 261.63],
+            peakGain: 0.08
           };
         }
         if (mode === 'breaking') {
           return {
-            stepSec: 0.22,
+            stepSec: 0.28,
             waveform: 'triangle',
-            peakGain: 0.11,
-            notes: [220.0, 220.0, 293.66, 220.0, 329.63, 293.66, 261.63, 220.0]
+            notes: [329.63, 392.0, 440.0, 392.0],
+            peakGain: 0.075
           };
         }
         return {
-          stepSec: 0.26,
+          stepSec: 0.34,
           waveform: 'triangle',
-          peakGain: 0.11,
-          notes: [82.41, 82.41, 123.47, 82.41, 146.83, 110.0, 123.47, 164.81]
+          notes: [220.0, 261.63, 329.63, 392.0],
+          peakGain: 0.075
         };
       }
 
-      async preloadSceneImages(meta = {}) {
-        if (meta.category) this.category = meta.category;
+      async preloadSceneImages(fallbackMeta = {}) {
         for (let i = 0; i < this.scenes.length; i++) {
-          const s = this.scenes[i];
-          s.loadedImg = await this.imageLoader.loadHtmlImage(s.imageUrl, {
-            title: s.title,
-            category: this.category || 'REELS',
-            variant: i
-          });
-          this.renderFrame(this.currentTime);
+          const sc = this.scenes[i];
+          if (!sc.loadedImg) {
+            sc.loadedImg = await this.imageLoader.loadHtmlImage(sc.imageUrl, {
+              title: sc.title,
+              category: fallbackMeta.category || this.category,
+              variant: i
+            });
+          }
         }
+        this.renderFrame(this.currentTime);
+      }
+
+      togglePlay() {
+        if (this.isPlaying) {
+          this.pause();
+          return false;
+        }
+        this.isPlaying = true;
+        const totalDur = this.getTotalDuration();
+        if (this.currentTime >= totalDur - 0.05) {
+          this.currentTime = 0;
+        }
+        this.lastFrameTs = performance.now();
+        this.startLiveAudio();
+
+        const loop = (now) => {
+          if (!this.isPlaying) return;
+          const dt = (now - this.lastFrameTs) / 1000;
+          this.lastFrameTs = now;
+          this.currentTime += dt;
+
+          const maxDur = this.getTotalDuration();
+          if (this.currentTime >= maxDur) {
+            this.currentTime = 0;
+            this.pause();
+            this.renderFrame(0);
+            return;
+          }
+          this.renderFrame(this.currentTime);
+          this.rafId = requestAnimationFrame(loop);
+        };
+        this.rafId = requestAnimationFrame(loop);
+        return true;
+      }
+
+      pause() {
+        this.isPlaying = false;
+        if (this.rafId) {
+          cancelAnimationFrame(this.rafId);
+          this.rafId = null;
+        }
+        this.stopLiveAudio();
+        const iconEl = document.getElementById('reelsPlayIcon');
+        const textEl = document.getElementById('reelsPlayText');
+        if (iconEl) iconEl.textContent = '🔊';
+        if (textEl) textEl.textContent = 'Sesli Oynat';
+      }
+
+      restart() {
+        this.pause();
+        this.currentTime = 0;
+        this.beatStep = 0;
+        this.renderFrame(0);
       }
 
       startLiveAudio() {
         this.stopLiveAudio();
         if (this.audioMode === 'mute') return;
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-
         try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!this.audioCtx) this.audioCtx = new AudioCtx();
           if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
-          this.streamDestNode = this.audioCtx.createMediaStreamDestination();
+          if (!this.streamDestNode && this.audioCtx.createMediaStreamDestination) {
+            this.streamDestNode = this.audioCtx.createMediaStreamDestination();
+          }
 
           if (this.audioMode === 'custom' && this.customAudioBuffer) {
             const src = this.audioCtx.createBufferSource();
@@ -1420,40 +1565,53 @@ Kategori: ${article.category}
             gain.gain.value = 0.85;
             src.connect(gain);
             gain.connect(this.audioCtx.destination);
-            gain.connect(this.streamDestNode);
-            src.start(0);
+            if (this.streamDestNode) gain.connect(this.streamDestNode);
+            src.start(0, this.currentTime % this.customAudioBuffer.duration);
             this.customSourceNode = src;
-
-            this.audioTimer = setInterval(() => {
-              for (let i = 0; i < 16; i++) {
-                this.eqLevels[i] = 0.25 + Math.abs(Math.sin(performance.now() * 0.008 + i * 0.55)) * 0.7;
-              }
-            }, 90);
             return;
           }
 
-          const cfg = this.getSynthConfig(this.audioMode);
-          const stepMs = Math.round(cfg.stepSec * 1000);
-          if (this.currentTime === 0) this.beatStep = 0;
+          const synthCfg = this.getSynthConfig(this.audioMode);
+          const stepMs = Math.round(synthCfg.stepSec * 1000);
+          if (this.currentTime === 0) {
+            this.beatStep = 0;
+          }
 
           const triggerBeat = () => {
             if (!this.audioCtx || !this.isPlaying) return;
             const now = this.audioCtx.currentTime;
+            const totalDur = this.getTotalDuration();
+            const introDur = this.intro?.enabled ? (Number(this.intro.duration) || 2) : 0;
+            const outroStart = this.outro?.enabled ? Math.max(0, totalDur - (Number(this.outro.duration) || 2.5)) : totalDur + 1;
+
+            let freq = synthCfg.notes[this.beatStep % synthCfg.notes.length];
+            let peak = synthCfg.peakGain;
+
+            if (this.currentTime < introDur) {
+              const introNotes = [261.63, 329.63, 392.0, 523.25];
+              freq = introNotes[this.beatStep % introNotes.length];
+              peak = synthCfg.peakGain * 1.15;
+            } else if (this.currentTime >= outroStart) {
+              const outroNotes = [392.0, 329.63, 261.63, 196.0];
+              freq = outroNotes[this.beatStep % outroNotes.length];
+              peak = synthCfg.peakGain * 0.85;
+            }
+
             const osc = this.audioCtx.createOscillator();
             const gain = this.audioCtx.createGain();
-            osc.type = cfg.waveform;
-            osc.frequency.setValueAtTime(cfg.notes[this.beatStep % cfg.notes.length], now);
+            osc.type = synthCfg.waveform;
+            osc.frequency.setValueAtTime(freq, now);
 
             gain.gain.setValueAtTime(0.001, now);
-            gain.gain.exponentialRampToValueAtTime(cfg.peakGain, now + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + cfg.stepSec * 0.88);
+            gain.gain.exponentialRampToValueAtTime(peak, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + synthCfg.stepSec * 0.88);
 
             osc.connect(gain);
             gain.connect(this.audioCtx.destination);
             if (this.streamDestNode) gain.connect(this.streamDestNode);
 
             osc.start(now);
-            osc.stop(now + cfg.stepSec);
+            osc.stop(now + synthCfg.stepSec);
 
             for (let i = 0; i < 16; i++) {
               this.eqLevels[i] = 0.2 + Math.abs(Math.sin(this.beatStep * 0.8 + i * 0.45)) * 0.75;
@@ -1469,99 +1627,71 @@ Kategori: ${article.category}
       }
 
       stopLiveAudio() {
-        if (this.audioTimer) { clearInterval(this.audioTimer); this.audioTimer = null; }
-        if (this.customSourceNode) { try { this.customSourceNode.stop(); } catch {} this.customSourceNode = null; }
-        this.eqLevels.fill(0.25);
-      }
-
-      togglePlay() {
-        if (this.isPlaying) { this.pause(); return false; }
-        this.isPlaying = true;
-        this.lastFrameTs = performance.now();
-        this.startLiveAudio();
-        const loop = (now) => {
-          if (!this.isPlaying) return;
-          const dt = (now - this.lastFrameTs) / 1000;
-          this.lastFrameTs = now;
-          const total = this.getTotalDuration();
-          this.currentTime += dt;
-          if (this.currentTime >= total) {
-            this.currentTime = 0;
-            this.beatStep = 0;
-          }
-          this.renderFrame(this.currentTime);
-          this.rafId = requestAnimationFrame(loop);
-        };
-        this.rafId = requestAnimationFrame(loop);
-        return true;
-      }
-
-      pause() {
-        this.isPlaying = false;
-        if (this.rafId) cancelAnimationFrame(this.rafId);
-        this.stopLiveAudio();
-        this.renderFrame(this.currentTime);
-      }
-
-      restart() {
-        this.currentTime = 0;
-        this.beatStep = 0;
-        this.renderFrame(0);
-      }
-
-      wrapLines(ctx, text, maxWidth) {
-        const words = String(text || '').split(/\s+/).filter(Boolean);
-        const lines = [];
-        let line = '';
-        for (const w of words) {
-          const test = line ? `${line} ${w}` : w;
-          if (ctx.measureText(test).width > maxWidth && line) {
-            lines.push(line);
-            line = w;
-          } else {
-            line = test;
-          }
+        if (this.audioTimer) {
+          clearInterval(this.audioTimer);
+          this.audioTimer = null;
         }
-        if (line) lines.push(line);
-        return lines;
-      }
-
-      fitTextBlock(ctx, text, maxWidth, maxHeight, startSize, minSize, fontWeight = '800', fontFamily = 'Inter, sans-serif') {
-        let size = startSize;
-        while (size >= minSize) {
-          ctx.font = `${fontWeight} ${size}px ${fontFamily}`;
-          const lines = this.wrapLines(ctx, text, maxWidth);
-          const lineHeight = size * 1.24;
-          if (lines.length * lineHeight <= maxHeight) {
-            return { lines, size, lineHeight, totalHeight: lines.length * lineHeight };
-          }
-          size -= 2;
+        if (this.customSourceNode) {
+          try { this.customSourceNode.stop(); } catch {}
+          this.customSourceNode = null;
         }
-        ctx.font = `${fontWeight} ${minSize}px ${fontFamily}`;
-        const lines = this.wrapLines(ctx, text, maxWidth);
-        const lineHeight = minSize * 1.22;
-        return { lines, size: minSize, lineHeight, totalHeight: lines.length * lineHeight };
       }
 
       drawCoverImg(ctx, img, x, y, w, h, zoom = 1) {
-        if (!img || !img.width || !img.height) return;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x, y, w, h);
-        ctx.clip();
-        const scale = Math.max(w / img.width, h / img.height) * zoom;
-        const dw = img.width * scale;
-        const dh = img.height * scale;
-        ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
-        ctx.restore();
+        if (!img) {
+          const g = ctx.createLinearGradient(x, y, x + w, y + h);
+          g.addColorStop(0, '#18181B');
+          g.addColorStop(1, '#27272A');
+          ctx.fillStyle = g;
+          ctx.fillRect(x, y, w, h);
+          return;
+        }
+        const iw = img.naturalWidth || img.width || 1280;
+        const ih = img.naturalHeight || img.height || 720;
+        const scale = Math.max(w / iw, h / ih) * zoom;
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = x + (w - dw) / 2;
+        const dy = y + (h - dh) / 2;
+        ctx.drawImage(img, dx, dy, dw, dh);
+      }
+
+      fitTextBlock(ctx, text, maxWidth, maxHeight, startSize = 40, minSize = 18, fontWeight = '800', fontFamily = 'Inter, sans-serif') {
+        const clean = String(text || '').trim();
+        if (!clean) return { size: startSize, lineHeight: Math.round(startSize * 1.24), lines: [], totalHeight: 0 };
+
+        for (let size = startSize; size >= minSize; size -= 2) {
+          ctx.font = `${fontWeight} ${size}px ${fontFamily}`;
+          const lineHeight = Math.round(size * 1.24);
+          const words = clean.split(/\s+/);
+          const lines = [];
+          let line = '';
+
+          for (const word of words) {
+            const test = line ? `${line} ${word}` : word;
+            if (ctx.measureText(test).width > maxWidth && line) {
+              lines.push(line);
+              line = word;
+            } else {
+              line = test;
+            }
+          }
+          if (line) lines.push(line);
+
+          const totalHeight = lines.length * lineHeight;
+          if (totalHeight <= maxHeight || size === minSize) {
+            return { size, lineHeight, lines, totalHeight };
+          }
+        }
+        return { size: minSize, lineHeight: Math.round(minSize * 1.24), lines: [clean], totalHeight: Math.round(minSize * 1.24) };
       }
 
       drawPolygon(ctx, cx, cy, sides, radius, rotation = 0) {
         ctx.beginPath();
         for (let i = 0; i < sides; i++) {
-          const ang = rotation + (i * Math.PI * 2) / sides;
-          const px = cx + Math.cos(ang) * radius;
-          const py = cy + Math.sin(ang) * radius;
+          const angle = rotation + (i * Math.PI * 2) / sides;
+          const px = cx + Math.cos(angle) * radius;
+          const py = cy + Math.sin(angle) * radius;
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
@@ -1569,156 +1699,129 @@ Kategori: ${article.category}
       }
 
       renderAnimatedGeometries(ctx, W, H, timeSec, pal, geo) {
-        const beatBoost = this.isPlaying ? (this.eqLevels[2] || 0.3) * 18 : Math.sin(timeSec * 2) * 8;
         ctx.save();
+        const pattern = geo.bgPattern || 'orbital_gyro';
 
-        if (geo.bgPattern === 'orbital_gyro') {
+        if (pattern === 'orbital_gyro') {
           const cx = W * 0.5;
-          const cy = H * 0.33;
-          [170, 260, 355].forEach((r, idx) => {
-            const rad = r + (idx === 1 ? beatBoost : Math.sin(timeSec * 1.4 + idx) * 10);
-            ctx.strokeStyle = StudioUI.colorWithAlpha(idx % 2 === 0 ? pal.accent : pal.accent2, 0.28);
-            ctx.lineWidth = idx === 1 ? 3 : 1.5;
-            ctx.setLineDash(idx === 2 ? [16, 12] : []);
+          const cy = H * 0.36;
+          [190, 275, 360].forEach((r, idx) => {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(timeSec * (idx % 2 === 0 ? 0.35 : -0.25) + idx);
+            ctx.strokeStyle = StudioUI.colorWithAlpha(idx % 2 === 0 ? pal.accent : pal.accent2, 0.24 - idx * 0.04);
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([28, 18]);
             ctx.beginPath();
-            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
             ctx.stroke();
-            ctx.setLineDash([]);
-
-            const ang = timeSec * (idx % 2 === 0 ? 0.9 : -0.7) + idx * 2.1;
-            const nx = cx + Math.cos(ang) * rad;
-            const ny = cy + Math.sin(ang) * rad;
-            ctx.fillStyle = idx % 2 === 0 ? pal.accent : pal.accent2;
-            ctx.beginPath();
-            ctx.arc(nx, ny, 7, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.restore();
           });
-        } else if (geo.bgPattern === 'cyber_perspective_grid') {
-          const offset = (timeSec * 42) % 60;
-          ctx.strokeStyle = StudioUI.colorWithAlpha(pal.accent, 0.16);
-          ctx.lineWidth = 1.2;
-          for (let gx = -60; gx <= W + 60; gx += 60) {
-            ctx.beginPath();
-            ctx.moveTo(gx + offset * 0.5, 0);
-            ctx.lineTo(gx - offset * 0.5, H);
-            ctx.stroke();
+        } else if (pattern === 'cyber_perspective_grid') {
+          ctx.strokeStyle = StudioUI.colorWithAlpha(pal.accent, 0.14);
+          ctx.lineWidth = 1.5;
+          const step = 64;
+          const shiftY = (timeSec * 36) % step;
+          for (let x = 0; x <= W; x += step) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
           }
-          for (let gy = offset; gy < H; gy += 60) {
-            ctx.beginPath();
-            ctx.moveTo(0, gy);
-            ctx.lineTo(W, gy);
-            ctx.stroke();
+          for (let y = -step; y <= H + step; y += step) {
+            ctx.beginPath(); ctx.moveTo(0, y + shiftY); ctx.lineTo(W, y + shiftY); ctx.stroke();
           }
-          const laserY = 120 + ((Math.sin(timeSec * 1.3) + 1) * 0.5) * (H - 260);
+          const laserY = ((timeSec * 220) % (H - 180)) + 90;
           const laserGrad = ctx.createLinearGradient(0, laserY - 24, 0, laserY + 24);
-          laserGrad.addColorStop(0, StudioUI.colorWithAlpha(pal.accent, 0));
-          laserGrad.addColorStop(0.5, StudioUI.colorWithAlpha(pal.accent, 0.45));
-          laserGrad.addColorStop(1, StudioUI.colorWithAlpha(pal.accent, 0));
+          laserGrad.addColorStop(0, 'rgba(0,0,0,0)');
+          laserGrad.addColorStop(0.5, StudioUI.colorWithAlpha(pal.accent2, 0.38));
+          laserGrad.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = laserGrad;
           ctx.fillRect(0, laserY - 24, W, 48);
-        } else if (geo.bgPattern === 'prismatic_beams') {
-          for (let b = 0; b < 3; b++) {
-            const sweep = Math.sin(timeSec * 0.9 + b * 2.1) * 140;
-            const beamGrad = ctx.createLinearGradient(0, 0, W, H);
-            beamGrad.addColorStop(0, StudioUI.colorWithAlpha(b % 2 === 0 ? pal.accent : pal.accent2, 0.22));
-            beamGrad.addColorStop(1, StudioUI.colorWithAlpha(pal.bg2, 0));
-            ctx.fillStyle = beamGrad;
+        } else if (pattern === 'prismatic_beams') {
+          for (let i = 0; i < 4; i++) {
+            const offset = Math.sin(timeSec * 0.9 + i * 1.4) * 90;
+            const bx = 80 + i * 170 + offset;
+            const beam = ctx.createLinearGradient(bx, 0, bx + 120, H);
+            beam.addColorStop(0, 'rgba(0,0,0,0)');
+            beam.addColorStop(0.5, StudioUI.colorWithAlpha(i % 2 === 0 ? pal.accent : pal.accent2, 0.14));
+            beam.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = beam;
             ctx.beginPath();
-            ctx.moveTo(W * (0.15 + b * 0.3) + sweep, 0);
-            ctx.lineTo(W * (0.35 + b * 0.3) + sweep, 0);
-            ctx.lineTo(W * (0.05 + b * 0.25) - sweep, H);
-            ctx.lineTo(0, H);
+            ctx.moveTo(bx, 0);
+            ctx.lineTo(bx + 110, 0);
+            ctx.lineTo(bx - 70, H);
+            ctx.lineTo(bx - 180, H);
             ctx.closePath();
             ctx.fill();
           }
-        } else if (geo.bgPattern === 'hex_constellation') {
-          const nodes = [];
-          for (let i = 0; i < 9; i++) {
-            const nx = W * (0.15 + ((i * 0.29) % 0.72)) + Math.sin(timeSec * 1.1 + i) * 36;
-            const ny = H * (0.12 + ((i * 0.19) % 0.76)) + Math.cos(timeSec * 0.9 + i * 1.4) * 36;
-            nodes.push({ x: nx, y: ny });
-          }
-          ctx.strokeStyle = StudioUI.colorWithAlpha(pal.accent, 0.24);
-          ctx.lineWidth = 1.5;
-          for (let i = 0; i < nodes.length; i++) {
-            for (let j = i + 1; j < nodes.length; j++) {
-              const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
-              if (dist < 320) {
-                ctx.beginPath();
-                ctx.moveTo(nodes[i].x, nodes[i].y);
-                ctx.lineTo(nodes[j].x, nodes[j].y);
-                ctx.stroke();
-              }
+        } else if (pattern === 'hex_constellation') {
+          const cols = 4;
+          const rows = 6;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const hx = 110 + c * 170 + (r % 2 === 0 ? 0 : 75);
+              const hy = 150 + r * 195 + Math.sin(timeSec * 1.5 + c + r) * 10;
+              ctx.strokeStyle = StudioUI.colorWithAlpha((r + c) % 2 === 0 ? pal.accent : pal.accent2, 0.18);
+              ctx.lineWidth = 2;
+              this.drawPolygon(ctx, hx, hy, 6, 48, timeSec * 0.25 + r * 0.3);
+              ctx.stroke();
             }
           }
-          nodes.forEach((n, idx) => {
-            ctx.strokeStyle = idx % 2 === 0 ? pal.accent : pal.accent2;
-            ctx.lineWidth = 2;
-            this.drawPolygon(ctx, n.x, n.y, 6, 16 + beatBoost * 0.35, timeSec + idx);
-            ctx.stroke();
-          });
-        } else if (geo.bgPattern === 'kinetic_waves') {
-          for (let w = 0; w < 4; w++) {
-            ctx.strokeStyle = StudioUI.colorWithAlpha(w % 2 === 0 ? pal.accent : pal.accent2, 0.28);
+        } else if (pattern === 'kinetic_waves') {
+          for (let wIdx = 0; wIdx < 4; wIdx++) {
+            ctx.strokeStyle = StudioUI.colorWithAlpha(wIdx % 2 === 0 ? pal.accent : pal.accent2, 0.22);
             ctx.lineWidth = 2.5;
             ctx.beginPath();
             for (let x = 0; x <= W; x += 24) {
-              const y = H * (0.22 + w * 0.18) + Math.sin(x * 0.012 + timeSec * 2.4 + w) * (28 + beatBoost);
+              const y = H * 0.32 + wIdx * 165 + Math.sin(x * 0.012 + timeSec * 2.4 + wIdx) * 34;
               if (x === 0) ctx.moveTo(x, y);
               else ctx.lineTo(x, y);
             }
             ctx.stroke();
           }
-        } else {
+        } else if (pattern === 'hud_radar') {
           const cx = W * 0.5;
-          const cy = H * 0.36;
-          [140, 240, 340].forEach((r) => {
-            ctx.strokeStyle = StudioUI.colorWithAlpha(pal.accent, 0.22);
+          const cy = H * 0.35;
+          [140, 230, 320].forEach((r) => {
+            ctx.strokeStyle = StudioUI.colorWithAlpha(pal.accent, 0.18);
             ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
           });
-          const sweepAng = timeSec * 1.8;
-          ctx.strokeStyle = pal.accent2;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(timeSec * 1.3);
+          ctx.strokeStyle = StudioUI.colorWithAlpha(pal.accent2, 0.45);
           ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(cx + Math.cos(sweepAng) * 340, cy + Math.sin(sweepAng) * 340);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(320, 0); ctx.stroke();
+          ctx.restore();
         }
 
-        const particles = geo.particles || [];
+        const particles = Array.isArray(geo.particles) ? geo.particles : [];
         particles.forEach((pt) => {
           const px = (((pt.x + timeSec * pt.speedX) % 1) + 1) % 1 * W;
           const py = (((pt.y + timeSec * pt.speedY) % 1) + 1) % 1 * H;
           const rot = pt.phase + timeSec * pt.rotSpeed;
           const col = pt.useAlt ? pal.accent2 : pal.accent;
 
-          ctx.strokeStyle = StudioUI.colorWithAlpha(col, 0.42);
-          ctx.fillStyle = StudioUI.colorWithAlpha(col, 0.14);
+          ctx.save();
+          ctx.strokeStyle = StudioUI.colorWithAlpha(col, 0.34);
           ctx.lineWidth = 2;
-
           if (geo.particleShape === 'triangles') {
             this.drawPolygon(ctx, px, py, 3, pt.size, rot);
-            ctx.fill();
-            ctx.stroke();
-          } else if (geo.particleShape === 'hexagons') {
-            this.drawPolygon(ctx, px, py, 6, pt.size, rot);
-            ctx.fill();
             ctx.stroke();
           } else if (geo.particleShape === 'diamonds') {
             this.drawPolygon(ctx, px, py, 4, pt.size, rot);
-            ctx.fill();
+            ctx.stroke();
+          } else if (geo.particleShape === 'crosshairs') {
+            ctx.translate(px, py);
+            ctx.rotate(rot);
+            ctx.beginPath();
+            ctx.moveTo(-pt.size * 0.6, 0); ctx.lineTo(pt.size * 0.6, 0);
+            ctx.moveTo(0, -pt.size * 0.6); ctx.lineTo(0, pt.size * 0.6);
             ctx.stroke();
           } else {
-            ctx.beginPath();
-            ctx.moveTo(px - pt.size * 0.6, py);
-            ctx.lineTo(px + pt.size * 0.6, py);
-            ctx.moveTo(px, py - pt.size * 0.6);
-            ctx.lineTo(px, py + pt.size * 0.6);
+            this.drawPolygon(ctx, px, py, 6, pt.size, rot);
             ctx.stroke();
           }
+          ctx.restore();
         });
 
         if (geo.showCornerBrackets) {
@@ -1736,26 +1839,163 @@ Kategori: ${article.category}
         ctx.restore();
       }
 
+      renderIntroFrame(ctx, W, H, timeSec, progress, easeOut, pal, geo, headFont, segment) {
+        if (segment.loadedImg) {
+          ctx.save();
+          ctx.globalAlpha = 0.24;
+          this.drawCoverImg(ctx, segment.loadedImg, 0, 0, W, H, 1.08 + progress * 0.12);
+          ctx.restore();
+        }
+        this.renderAnimatedGeometries(ctx, W, H, timeSec, pal, geo);
+
+        const cx = W * 0.5;
+        const cy = H * 0.34;
+        const emblemScale = 0.65 + easeOut * 0.35;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(emblemScale, emblemScale);
+
+        ctx.strokeStyle = StudioUI.colorWithAlpha(pal.accent2, 0.55);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 128 + Math.sin(timeSec * 4) * 8, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = StudioUI.colorWithAlpha(pal.bg1, 0.88);
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 5;
+        this.drawPolygon(ctx, 0, 0, 6, 98, timeSec * 0.6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = pal.textMain;
+        ctx.font = '900 44px "Plus Jakarta Sans", Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('G4G', 0, 15);
+        ctx.restore();
+
+        const slideY = (1 - easeOut) * 34;
+        ctx.textAlign = 'center';
+
+        const tagText = String(segment.subtitle || 'GET4GAMES SUNAR').toUpperCase();
+        ctx.font = '800 18px "JetBrains Mono", monospace';
+        const pillW = Math.min(W - 96, Math.max(240, ctx.measureText(tagText).width + 52));
+        ctx.fillStyle = pal.accent;
+        ctx.beginPath();
+        ctx.roundRect(cx - pillW / 2, H * 0.49 + slideY, pillW, 42, 21);
+        ctx.fill();
+
+        ctx.fillStyle = pal.isLight ? '#FFFFFF' : '#09090B';
+        ctx.fillText(tagText, cx, H * 0.49 + slideY + 27);
+
+        const titleText = String(segment.title || 'Get4Games Haberi').trim();
+        const titleFit = this.fitTextBlock(ctx, titleText, W - 96, 270, 44, 26, '900', headFont);
+        const titleStartY = H * 0.56 + slideY;
+        ctx.fillStyle = pal.textMain;
+        ctx.font = `900 ${titleFit.size}px ${headFont}`;
+        titleFit.lines.forEach((line, i) => {
+          ctx.fillText(line, cx, titleStartY + titleFit.size + i * titleFit.lineHeight);
+        });
+
+        ctx.fillStyle = pal.accent2;
+        ctx.font = '800 17px "JetBrains Mono", monospace';
+        ctx.fillText(`● ${String(this.category).toUpperCase()}`, cx, titleStartY + titleFit.totalHeight + 34);
+        ctx.textAlign = 'left';
+      }
+
+      renderOutroFrame(ctx, W, H, timeSec, progress, easeOut, pal, geo, headFont, segment) {
+        if (segment.loadedImg) {
+          ctx.save();
+          ctx.globalAlpha = 0.2;
+          this.drawCoverImg(ctx, segment.loadedImg, 0, 0, W, H, 1.12 - progress * 0.06);
+          ctx.restore();
+        }
+        this.renderAnimatedGeometries(ctx, W, H, timeSec, pal, geo);
+
+        const cx = W * 0.5;
+        const slideY = (1 - easeOut) * 32;
+        const cardW = W - 88;
+        const cardX = 44;
+        const ctaText = String(segment.subtitle || 'Daha fazla oyun haberi için takip et!').trim();
+        const ctaFit = this.fitTextBlock(ctx, ctaText, cardW - 64, 190, 28, 20, '600', 'Inter, sans-serif');
+        const cardH = 360 + ctaFit.totalHeight;
+        const cardY = (H - cardH) * 0.5 + slideY;
+
+        ctx.fillStyle = pal.surface;
+        ctx.beginPath();
+        ctx.roundRect(cardX, cardY, cardW, cardH, 28);
+        ctx.fill();
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cardY + 86);
+        ctx.fillStyle = pal.accent;
+        this.drawPolygon(ctx, 0, 0, 6, 46, -timeSec * 0.7);
+        ctx.fill();
+        ctx.fillStyle = pal.isLight ? '#FFFFFF' : '#09090B';
+        ctx.font = '900 24px "Plus Jakarta Sans", Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('G4G', 0, 9);
+        ctx.restore();
+
+        ctx.textAlign = 'center';
+        const brandTitle = String(segment.title || 'GET4GAMES.COM').toUpperCase();
+        const brandFit = this.fitTextBlock(ctx, brandTitle, cardW - 56, 80, 40, 26, '900', headFont);
+        ctx.fillStyle = pal.textMain;
+        ctx.font = `900 ${brandFit.size}px ${headFont}`;
+        brandFit.lines.forEach((line, i) => {
+          ctx.fillText(line, cx, cardY + 162 + brandFit.size * 0.6 + i * brandFit.lineHeight);
+        });
+
+        const ctaStartY = cardY + 216;
+        ctx.fillStyle = pal.textMuted;
+        ctx.font = `600 ${ctaFit.size}px Inter, sans-serif`;
+        ctaFit.lines.forEach((line, i) => {
+          ctx.fillText(line, cx, ctaStartY + ctaFit.size + i * ctaFit.lineHeight);
+        });
+
+        const badgeY = ctaStartY + ctaFit.totalHeight + 34;
+        const pulse = 1 + Math.sin(timeSec * 6) * 0.03;
+        ctx.save();
+        ctx.translate(cx, badgeY + 24);
+        ctx.scale(pulse, pulse);
+        const bw = cardW - 76;
+        ctx.fillStyle = pal.accent2;
+        ctx.beginPath();
+        ctx.roundRect(-bw / 2, -24, bw, 48, 24);
+        ctx.fill();
+        ctx.fillStyle = pal.isLight ? '#FFFFFF' : '#09090B';
+        ctx.font = '800 18px "Plus Jakarta Sans", Inter, sans-serif';
+        ctx.fillText('❤️ BEĞEN  •  🔖 KAYDET  •  ➕ TAKİP ET', 0, 7);
+        ctx.restore();
+
+        ctx.textAlign = 'left';
+      }
+
       renderFrame(timeSec = 0) {
         if (!this.ctx || !this.canvas) return;
         const ctx = this.ctx;
         const W = this.canvas.width;
         const H = this.canvas.height;
+        const segments = this.getTimelineSegments();
         const totalDur = this.getTotalDuration();
 
         let acc = 0;
-        let scene = this.scenes[0];
+        let activeSeg = segments[0];
         let localTime = 0;
-        for (const s of this.scenes) {
-          const d = Number(s.duration) || 4;
-          if (timeSec <= acc + d || s === this.scenes[this.scenes.length - 1]) {
-            scene = s;
+        for (const seg of segments) {
+          const d = Number(seg.duration) || 2;
+          if (timeSec <= acc + d || seg === segments[segments.length - 1]) {
+            activeSeg = seg;
             localTime = Math.max(0, timeSec - acc);
             break;
           }
           acc += d;
         }
-        const progress = Math.min(1, localTime / (Number(scene.duration) || 4));
+        const progress = Math.min(1, localTime / (Number(activeSeg.duration) || 2));
         const entrance = Math.min(1, localTime / 0.38);
         const easeOut = 1 - Math.pow(1 - entrance, 3);
 
@@ -1792,9 +2032,10 @@ Kategori: ${article.category}
         const pal = bp.palette;
         const geo = bp.geometry;
         const accent = pal.accent;
-        const img = scene.loadedImg;
-        const safeTitle = String(scene.title || 'Get4Games Haberi').trim();
-        const safeSub = String(scene.subtitle || 'Haber detayları Get4Games.com adresinde yayında.').trim();
+        const img = activeSeg.loadedImg;
+        const safeTitle = String(activeSeg.title || 'Get4Games Haberi').trim();
+        const safeSub = String(activeSeg.subtitle || 'Haber detayları Get4Games.com adresinde yayında.').trim();
+        const sceneNumLabel = activeSeg.type === 'scene' ? `${activeSeg.sceneIndex + 1}/${this.scenes.length}` : activeSeg.type.toUpperCase();
 
         const styleBadge = document.getElementById('activeReelsStyleBadge');
         if (styleBadge) styleBadge.textContent = bp.designName;
@@ -1814,171 +2055,177 @@ Kategori: ${article.category}
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        this.renderAnimatedGeometries(ctx, W, H, timeSec, pal, geo);
-
-        const layout = geo.layoutStructure;
-        const slideOffsetY = (1 - easeOut) * 28;
-
-        if (layout === 'top_kinetic_headline') {
-          const titleFit = this.fitTextBlock(ctx, safeTitle, W - 88, 210, 42, 26, '900', headFont);
-          ctx.fillStyle = pal.accent;
-          ctx.font = '800 16px "JetBrains Mono", monospace';
-          ctx.fillText(`AI REELS // ${String(this.category).toUpperCase()}`, 44, 128 + slideOffsetY);
-
-          ctx.fillStyle = pal.textMain;
-          ctx.font = `900 ${titleFit.size}px ${headFont}`;
-          titleFit.lines.forEach((line, i) => ctx.fillText(line, 44, 150 + slideOffsetY + titleFit.size + i * titleFit.lineHeight));
-
-          const subY = 168 + slideOffsetY + titleFit.totalHeight;
-          const subFit = this.fitTextBlock(ctx, safeSub, W - 88, 220, 24, 18, '500', 'Inter, sans-serif');
-          ctx.fillStyle = pal.textMuted;
-          ctx.font = `500 ${subFit.size}px Inter, sans-serif`;
-          subFit.lines.forEach((line, i) => ctx.fillText(line, 44, subY + subFit.size + i * subFit.lineHeight));
-
-          const imgY = subY + subFit.totalHeight + 28;
-          const imgH = Math.max(290, H - imgY - 96);
-          ctx.save();
-          ctx.beginPath(); ctx.roundRect(44, imgY, W - 88, imgH, 24); ctx.clip();
-          this.drawCoverImg(ctx, img, 44, imgY, W - 88, imgH, 1.02 + progress * 0.08);
-          ctx.restore();
-          ctx.strokeStyle = pal.accent; ctx.lineWidth = 3.5;
-          ctx.beginPath(); ctx.roundRect(44, imgY, W - 88, imgH, 24); ctx.stroke();
-        } else if (layout === 'modular_bento_ai') {
-          const titleFit = this.fitTextBlock(ctx, safeTitle, W - 128, 185, 38, 24, '800', headFont);
-          const box1H = 72 + titleFit.totalHeight;
-          ctx.fillStyle = pal.surface;
-          ctx.beginPath(); ctx.roundRect(40, 118 + slideOffsetY, W - 80, box1H, 22); ctx.fill();
-          ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.5; ctx.stroke();
-
-          ctx.fillStyle = pal.accent2;
-          ctx.font = '800 15px "JetBrains Mono", monospace';
-          ctx.fillText(`● ${String(this.category).toUpperCase()} • ${scene.id + 1}/3`, 66, 152 + slideOffsetY);
-          ctx.fillStyle = pal.textMain;
-          ctx.font = `800 ${titleFit.size}px ${headFont}`;
-          titleFit.lines.forEach((line, i) => ctx.fillText(line, 66, 168 + slideOffsetY + titleFit.size + i * titleFit.lineHeight));
-
-          const box2Y = 118 + slideOffsetY + box1H + 18;
-          const box2H = 395;
-          ctx.save();
-          ctx.beginPath(); ctx.roundRect(40, box2Y, W - 80, box2H, 22); ctx.clip();
-          this.drawCoverImg(ctx, img, 40, box2Y, W - 80, box2H, 1.02 + progress * 0.08);
-          ctx.restore();
-          ctx.strokeStyle = pal.accent2; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.roundRect(40, box2Y, W - 80, box2H, 22); ctx.stroke();
-
-          const box3Y = box2Y + box2H + 18;
-          const box3H = Math.max(160, H - box3Y - 94);
-          const subFit = this.fitTextBlock(ctx, safeSub, W - 128, box3H - 36, 24, 18, '500', 'Inter, sans-serif');
-          ctx.fillStyle = pal.surface;
-          ctx.beginPath(); ctx.roundRect(40, box3Y, W - 80, box3H, 22); ctx.fill();
-          ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.stroke();
-
-          ctx.fillStyle = pal.textMuted;
-          ctx.font = `500 ${subFit.size}px Inter, sans-serif`;
-          subFit.lines.forEach((line, i) => ctx.fillText(line, 66, box3Y + 24 + subFit.size + i * subFit.lineHeight));
-        } else if (layout === 'full_cinematic_hud') {
-          this.drawCoverImg(ctx, img, 0, 0, W, H, 1.04 + progress * 0.1);
-          const vign = ctx.createLinearGradient(0, 0, 0, H);
-          vign.addColorStop(0, StudioUI.colorWithAlpha(pal.bg1, 0.78));
-          vign.addColorStop(0.38, StudioUI.colorWithAlpha(pal.bg1, 0.22));
-          vign.addColorStop(0.62, StudioUI.colorWithAlpha(pal.bg1, 0.90));
-          vign.addColorStop(1, pal.bg1);
-          ctx.fillStyle = vign;
-          ctx.fillRect(0, 0, W, H);
-
+        if (activeSeg.type === 'intro') {
+          this.renderIntroFrame(ctx, W, H, timeSec, progress, easeOut, pal, geo, headFont, activeSeg);
+        } else if (activeSeg.type === 'outro') {
+          this.renderOutroFrame(ctx, W, H, timeSec, progress, easeOut, pal, geo, headFont, activeSeg);
+        } else {
           this.renderAnimatedGeometries(ctx, W, H, timeSec, pal, geo);
 
-          const cardX = 42, cardW = W - 84, cardBottom = H - 100, pad = 28, innerW = cardW - pad * 2;
-          const titleFit = this.fitTextBlock(ctx, safeTitle, innerW, 195, 42, 26, '800', headFont);
-          const subFit = this.fitTextBlock(ctx, safeSub, innerW, 255, 24, 18, '500', 'Inter, sans-serif');
-          const cardH = pad + 38 + 14 + titleFit.totalHeight + 16 + subFit.totalHeight + pad;
-          const cardY = cardBottom - cardH + slideOffsetY;
+          const layout = geo.layoutStructure;
+          const slideOffsetY = (1 - easeOut) * 28;
 
-          ctx.fillStyle = StudioUI.colorWithAlpha(pal.bg1, 0.86);
-          ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 24); ctx.fill();
-          ctx.strokeStyle = pal.accent; ctx.lineWidth = 3; ctx.stroke();
+          if (layout === 'top_kinetic_headline') {
+            const titleFit = this.fitTextBlock(ctx, safeTitle, W - 88, 210, 42, 26, '900', headFont);
+            ctx.fillStyle = pal.accent;
+            ctx.font = '800 16px "JetBrains Mono", monospace';
+            ctx.fillText(`AI REELS // ${String(this.category).toUpperCase()}`, 44, 128 + slideOffsetY);
 
-          ctx.fillStyle = pal.accent;
-          ctx.font = '800 16px "JetBrains Mono", monospace';
-          ctx.fillText(`⚡ ${String(this.category).toUpperCase()} • SAHNE ${scene.id + 1}/3`, cardX + pad, cardY + pad + 18);
+            ctx.fillStyle = pal.textMain;
+            ctx.font = `900 ${titleFit.size}px ${headFont}`;
+            titleFit.lines.forEach((line, i) => ctx.fillText(line, 44, 150 + slideOffsetY + titleFit.size + i * titleFit.lineHeight));
 
-          const tStart = cardY + pad + 44;
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = `800 ${titleFit.size}px ${headFont}`;
-          titleFit.lines.forEach((line, i) => ctx.fillText(line, cardX + pad, tStart + titleFit.size + i * titleFit.lineHeight));
+            const subY = 168 + slideOffsetY + titleFit.totalHeight;
+            const subFit = this.fitTextBlock(ctx, safeSub, W - 88, 220, 24, 18, '500', 'Inter, sans-serif');
+            ctx.fillStyle = pal.textMuted;
+            ctx.font = `500 ${subFit.size}px Inter, sans-serif`;
+            subFit.lines.forEach((line, i) => ctx.fillText(line, 44, subY + subFit.size + i * subFit.lineHeight));
 
-          const sStart = tStart + titleFit.totalHeight + 16;
-          ctx.fillStyle = '#E4E4E7';
-          ctx.font = `500 ${subFit.size}px Inter, sans-serif`;
-          subFit.lines.forEach((line, i) => ctx.fillText(line, cardX + pad, sStart + subFit.size + i * subFit.lineHeight));
-        } else {
-          const imgX = 44, imgY = 128, imgW = W - 88, imgH = 425;
-          ctx.save();
-          if (layout === 'diagonal_split_cut') {
-            ctx.beginPath();
-            ctx.moveTo(imgX, imgY);
-            ctx.lineTo(imgX + imgW, imgY);
-            ctx.lineTo(imgX + imgW, imgY + imgH - 44);
-            ctx.lineTo(imgX, imgY + imgH + 24);
-            ctx.closePath();
-            ctx.clip();
+            const imgY = subY + subFit.totalHeight + 28;
+            const imgH = Math.max(290, H - imgY - 96);
+            ctx.save();
+            ctx.beginPath(); ctx.roundRect(44, imgY, W - 88, imgH, 24); ctx.clip();
+            this.drawCoverImg(ctx, img, 44, imgY, W - 88, imgH, 1.02 + progress * 0.08);
+            ctx.restore();
+            ctx.strokeStyle = pal.accent; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.roundRect(44, imgY, W - 88, imgH, 24); ctx.stroke();
+          } else if (layout === 'modular_bento_ai') {
+            const titleFit = this.fitTextBlock(ctx, safeTitle, W - 128, 185, 38, 24, '800', headFont);
+            const box1H = 72 + titleFit.totalHeight;
+            ctx.fillStyle = pal.surface;
+            ctx.beginPath(); ctx.roundRect(40, 118 + slideOffsetY, W - 80, box1H, 22); ctx.fill();
+            ctx.strokeStyle = pal.accent; ctx.lineWidth = 2.5; ctx.stroke();
+
+            ctx.fillStyle = pal.accent2;
+            ctx.font = '800 15px "JetBrains Mono", monospace';
+            ctx.fillText(`● ${String(this.category).toUpperCase()} • ${sceneNumLabel}`, 66, 152 + slideOffsetY);
+            ctx.fillStyle = pal.textMain;
+            ctx.font = `800 ${titleFit.size}px ${headFont}`;
+            titleFit.lines.forEach((line, i) => ctx.fillText(line, 66, 168 + slideOffsetY + titleFit.size + i * titleFit.lineHeight));
+
+            const box2Y = 118 + slideOffsetY + box1H + 18;
+            const box2H = 395;
+            ctx.save();
+            ctx.beginPath(); ctx.roundRect(40, box2Y, W - 80, box2H, 22); ctx.clip();
+            this.drawCoverImg(ctx, img, 40, box2Y, W - 80, box2H, 1.02 + progress * 0.08);
+            ctx.restore();
+            ctx.strokeStyle = pal.accent2; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(40, box2Y, W - 80, box2H, 22); ctx.stroke();
+
+            const box3Y = box2Y + box2H + 18;
+            const box3H = Math.max(160, H - box3Y - 94);
+            const subFit = this.fitTextBlock(ctx, safeSub, W - 128, box3H - 36, 24, 18, '500', 'Inter, sans-serif');
+            ctx.fillStyle = pal.surface;
+            ctx.beginPath(); ctx.roundRect(40, box3Y, W - 80, box3H, 22); ctx.fill();
+            ctx.strokeStyle = pal.accent; ctx.lineWidth = 2; ctx.stroke();
+
+            ctx.fillStyle = pal.textMuted;
+            ctx.font = `500 ${subFit.size}px Inter, sans-serif`;
+            subFit.lines.forEach((line, i) => ctx.fillText(line, 66, box3Y + 24 + subFit.size + i * subFit.lineHeight));
+          } else if (layout === 'full_cinematic_hud') {
+            this.drawCoverImg(ctx, img, 0, 0, W, H, 1.04 + progress * 0.1);
+            const vign = ctx.createLinearGradient(0, 0, 0, H);
+            vign.addColorStop(0, StudioUI.colorWithAlpha(pal.bg1, 0.78));
+            vign.addColorStop(0.38, StudioUI.colorWithAlpha(pal.bg1, 0.22));
+            vign.addColorStop(0.62, StudioUI.colorWithAlpha(pal.bg1, 0.90));
+            vign.addColorStop(1, pal.bg1);
+            ctx.fillStyle = vign;
+            ctx.fillRect(0, 0, W, H);
+
+            this.renderAnimatedGeometries(ctx, W, H, timeSec, pal, geo);
+
+            const cardX = 42, cardW = W - 84, cardBottom = H - 100, pad = 28, innerW = cardW - pad * 2;
+            const titleFit = this.fitTextBlock(ctx, safeTitle, innerW, 195, 42, 26, '800', headFont);
+            const subFit = this.fitTextBlock(ctx, safeSub, innerW, 255, 24, 18, '500', 'Inter, sans-serif');
+            const cardH = pad + 38 + 14 + titleFit.totalHeight + 16 + subFit.totalHeight + pad;
+            const cardY = cardBottom - cardH + slideOffsetY;
+
+            ctx.fillStyle = StudioUI.colorWithAlpha(pal.bg1, 0.86);
+            ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 24); ctx.fill();
+            ctx.strokeStyle = pal.accent; ctx.lineWidth = 3; ctx.stroke();
+
+            ctx.fillStyle = pal.accent;
+            ctx.font = '800 16px "JetBrains Mono", monospace';
+            ctx.fillText(`⚡ ${String(this.category).toUpperCase()} • SAHNE ${sceneNumLabel}`, cardX + pad, cardY + pad + 18);
+
+            const tStart = cardY + pad + 44;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `800 ${titleFit.size}px ${headFont}`;
+            titleFit.lines.forEach((line, i) => ctx.fillText(line, cardX + pad, tStart + titleFit.size + i * titleFit.lineHeight));
+
+            const sStart = tStart + titleFit.totalHeight + 16;
+            ctx.fillStyle = '#E4E4E7';
+            ctx.font = `500 ${subFit.size}px Inter, sans-serif`;
+            subFit.lines.forEach((line, i) => ctx.fillText(line, cardX + pad, sStart + subFit.size + i * subFit.lineHeight));
           } else {
-            ctx.beginPath();
-            ctx.roundRect(imgX, imgY, imgW, imgH, geo.imageFrame === 'chamfered_hud' ? 4 : 24);
-            ctx.clip();
-          }
-          this.drawCoverImg(ctx, img, imgX, imgY - 10, imgW, imgH + 40, 1.02 + progress * 0.08);
-          ctx.restore();
-
-          if (layout !== 'diagonal_split_cut') {
-            ctx.strokeStyle = pal.accent;
-            ctx.lineWidth = 3.5;
-            ctx.beginPath();
-            ctx.roundRect(imgX, imgY, imgW, imgH, geo.imageFrame === 'chamfered_hud' ? 4 : 24);
-            ctx.stroke();
-
-            if (geo.imageFrame === 'double_neon_ring') {
-              ctx.strokeStyle = StudioUI.colorWithAlpha(pal.accent2, 0.65);
-              ctx.lineWidth = 1.5;
+            const imgX = 44, imgY = 128, imgW = W - 88, imgH = 425;
+            ctx.save();
+            if (layout === 'diagonal_split_cut') {
               ctx.beginPath();
-              ctx.roundRect(imgX - 8, imgY - 8, imgW + 16, imgH + 16, 28);
-              ctx.stroke();
+              ctx.moveTo(imgX, imgY);
+              ctx.lineTo(imgX + imgW, imgY);
+              ctx.lineTo(imgX + imgW, imgY + imgH - 44);
+              ctx.lineTo(imgX, imgY + imgH + 24);
+              ctx.closePath();
+              ctx.clip();
+            } else {
+              ctx.beginPath();
+              ctx.roundRect(imgX, imgY, imgW, imgH, geo.imageFrame === 'chamfered_hud' ? 4 : 24);
+              ctx.clip();
             }
+            this.drawCoverImg(ctx, img, imgX, imgY - 10, imgW, imgH + 40, 1.02 + progress * 0.08);
+            ctx.restore();
+
+            if (layout !== 'diagonal_split_cut') {
+              ctx.strokeStyle = pal.accent;
+              ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.roundRect(imgX, imgY, imgW, imgH, geo.imageFrame === 'chamfered_hud' ? 4 : 24);
+              ctx.stroke();
+
+              if (geo.imageFrame === 'double_neon_ring') {
+                ctx.strokeStyle = StudioUI.colorWithAlpha(pal.accent2, 0.65);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(imgX - 8, imgY - 8, imgW + 16, imgH + 16, 28);
+                ctx.stroke();
+              }
+            }
+
+            const cardX = 44, cardW = W - 88, cardY = imgY + imgH + 26 + slideOffsetY, cardH = H - (imgY + imgH + 26) - 96, pad = 28, innerW = cardW - pad * 2;
+            ctx.fillStyle = pal.surface;
+            ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 24); ctx.fill();
+            ctx.strokeStyle = pal.accent2; ctx.lineWidth = 2.5; ctx.stroke();
+
+            ctx.fillStyle = pal.accent;
+            ctx.font = '800 16px "JetBrains Mono", monospace';
+            ctx.fillText(`● ${String(this.category).toUpperCase()} • SAHNE ${sceneNumLabel}`, cardX + pad, cardY + pad + 14);
+
+            const titleFit = this.fitTextBlock(ctx, safeTitle, innerW, 190, 40, 25, '800', headFont);
+            const titleY = cardY + pad + 34;
+            ctx.fillStyle = pal.textMain;
+            ctx.font = `800 ${titleFit.size}px ${headFont}`;
+            titleFit.lines.forEach((line, i) => ctx.fillText(line, cardX + pad, titleY + titleFit.size + i * titleFit.lineHeight));
+
+            const subY = titleY + titleFit.totalHeight + 16;
+            const subFit = this.fitTextBlock(ctx, safeSub, innerW, Math.max(80, cardH - (subY - cardY) - pad), 24, 18, '500', 'Inter, sans-serif');
+            ctx.fillStyle = pal.textMuted;
+            ctx.font = `500 ${subFit.size}px Inter, sans-serif`;
+            subFit.lines.forEach((line, i) => ctx.fillText(line, cardX + pad, subY + subFit.size + i * subFit.lineHeight));
           }
-
-          const cardX = 44, cardW = W - 88, cardY = imgY + imgH + 26 + slideOffsetY, cardH = H - (imgY + imgH + 26) - 96, pad = 28, innerW = cardW - pad * 2;
-          ctx.fillStyle = pal.surface;
-          ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 24); ctx.fill();
-          ctx.strokeStyle = pal.accent2; ctx.lineWidth = 2.5; ctx.stroke();
-
-          ctx.fillStyle = pal.accent;
-          ctx.font = '800 16px "JetBrains Mono", monospace';
-          ctx.fillText(`● ${String(this.category).toUpperCase()} • SAHNE ${scene.id + 1}/3`, cardX + pad, cardY + pad + 14);
-
-          const titleFit = this.fitTextBlock(ctx, safeTitle, innerW, 190, 40, 25, '800', headFont);
-          const titleY = cardY + pad + 34;
-          ctx.fillStyle = pal.textMain;
-          ctx.font = `800 ${titleFit.size}px ${headFont}`;
-          titleFit.lines.forEach((line, i) => ctx.fillText(line, cardX + pad, titleY + titleFit.size + i * titleFit.lineHeight));
-
-          const subY = titleY + titleFit.totalHeight + 16;
-          const subFit = this.fitTextBlock(ctx, safeSub, innerW, Math.max(80, cardH - (subY - cardY) - pad), 24, 18, '500', 'Inter, sans-serif');
-          ctx.fillStyle = pal.textMuted;
-          ctx.font = `500 ${subFit.size}px Inter, sans-serif`;
-          subFit.lines.forEach((line, i) => ctx.fillText(line, cardX + pad, subY + subFit.size + i * subFit.lineHeight));
         }
 
         const isLightTheme = Boolean(pal.isLight);
-        const barGap = 10;
-        const barW = (W - 88 - barGap * (this.scenes.length - 1)) / this.scenes.length;
-        this.scenes.forEach((s, idx) => {
+        const barGap = 8;
+        const barW = (W - 88 - barGap * (segments.length - 1)) / segments.length;
+        segments.forEach((seg, idx) => {
           const bx = 44 + idx * (barW + barGap);
           ctx.fillStyle = isLightTheme ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.22)';
           ctx.beginPath(); ctx.roundRect(bx, 34, barW, 5, 3); ctx.fill();
 
           let fillRatio = 0;
-          if (s.id < scene.id) fillRatio = 1;
-          else if (s.id === scene.id) fillRatio = progress;
+          if (seg.segmentIdx < activeSeg.segmentIdx) fillRatio = 1;
+          else if (seg.segmentIdx === activeSeg.segmentIdx) fillRatio = progress;
 
           if (fillRatio > 0) {
             ctx.fillStyle = accent;
@@ -2032,20 +2279,33 @@ Kategori: ${article.category}
           return await offline.startRendering();
         }
 
-        const cfg = this.getSynthConfig(mode);
+        const synthCfg = this.getSynthConfig(mode);
+        const introDur = this.intro?.enabled ? (Number(this.intro.duration) || 2) : 0;
+        const outroStart = this.outro?.enabled ? Math.max(0, totalSeconds - (Number(this.outro.duration) || 2.5)) : totalSeconds + 1;
         let step = 0;
-        for (let t = 0; t < totalSeconds; t += cfg.stepSec) {
+        for (let t = 0; t < totalSeconds; t += synthCfg.stepSec) {
+          let freq = synthCfg.notes[step % synthCfg.notes.length];
+          let peak = synthCfg.peakGain;
+          if (t < introDur) {
+            const introNotes = [261.63, 329.63, 392.0, 523.25];
+            freq = introNotes[step % introNotes.length];
+            peak = synthCfg.peakGain * 1.15;
+          } else if (t >= outroStart) {
+            const outroNotes = [392.0, 329.63, 261.63, 196.0];
+            freq = outroNotes[step % outroNotes.length];
+            peak = synthCfg.peakGain * 0.85;
+          }
           const osc = offline.createOscillator();
           const gain = offline.createGain();
-          osc.type = cfg.waveform;
-          osc.frequency.setValueAtTime(cfg.notes[step % cfg.notes.length], t);
+          osc.type = synthCfg.waveform;
+          osc.frequency.setValueAtTime(freq, t);
           gain.gain.setValueAtTime(0.001, t);
-          gain.gain.exponentialRampToValueAtTime(cfg.peakGain, t + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + cfg.stepSec * 0.88);
+          gain.gain.exponentialRampToValueAtTime(peak, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + synthCfg.stepSec * 0.88);
           osc.connect(gain);
           gain.connect(offline.destination);
           osc.start(t);
-          osc.stop(t + cfg.stepSec);
+          osc.stop(t + synthCfg.stepSec);
           step++;
         }
         return await offline.startRendering();
@@ -2502,6 +2762,46 @@ jobs:
         bind('btnReelsAiDesignShortcut', 'click', () => generateNewAiDesign(true));
         bind('btnMobileAiGen', 'click', () => generateNewAiDesign(true));
 
+        const syncIntroOutroFromUI = () => {
+          reelsEngine.intro.enabled = Boolean(document.getElementById('introEnabledCheckbox')?.checked);
+          reelsEngine.intro.duration = Math.max(1, Math.min(5, Number(document.getElementById('introDurationInput')?.value) || 2));
+          reelsEngine.intro.tagline = document.getElementById('introTaglineInput')?.value || 'GET4GAMES SUNAR';
+          reelsEngine.intro.headline = document.getElementById('studioHeadlineInput')?.value || reelsEngine.scenes[0]?.title || 'Get4Games Haberi';
+
+          reelsEngine.outro.enabled = Boolean(document.getElementById('outroEnabledCheckbox')?.checked);
+          reelsEngine.outro.duration = Math.max(1.5, Math.min(6, Number(document.getElementById('outroDurationInput')?.value) || 2.5));
+          reelsEngine.outro.title = document.getElementById('outroTitleInput')?.value || 'GET4GAMES.COM';
+          reelsEngine.outro.cta = document.getElementById('outroCtaInput')?.value || 'Daha fazla oyun haberi için takip et!';
+
+          const totalBadge = document.getElementById('reelsTotalDurationBadge');
+          if (totalBadge) totalBadge.textContent = `Toplam: ${reelsEngine.getTotalDuration().toFixed(1)} sn`;
+          reelsEngine.renderFrame(reelsEngine.currentTime);
+        };
+
+        const populateIntroOutroUI = () => {
+          const ic = document.getElementById('introEnabledCheckbox');
+          const id = document.getElementById('introDurationInput');
+          const it = document.getElementById('introTaglineInput');
+          const oc = document.getElementById('outroEnabledCheckbox');
+          const od = document.getElementById('outroDurationInput');
+          const ot = document.getElementById('outroTitleInput');
+          const oa = document.getElementById('outroCtaInput');
+          if (ic) ic.checked = Boolean(reelsEngine.intro.enabled);
+          if (id) id.value = reelsEngine.intro.duration;
+          if (it) it.value = reelsEngine.intro.tagline;
+          if (oc) oc.checked = Boolean(reelsEngine.outro.enabled);
+          if (od) od.value = reelsEngine.outro.duration;
+          if (ot) ot.value = reelsEngine.outro.title;
+          if (oa) oa.value = reelsEngine.outro.cta;
+        };
+
+        ['introEnabledCheckbox', 'introDurationInput', 'outroEnabledCheckbox', 'outroDurationInput'].forEach((id) => {
+          bind(id, 'change', syncIntroOutroFromUI);
+        });
+        ['introTaglineInput', 'outroTitleInput', 'outroCtaInput'].forEach((id) => {
+          bind(id, 'input', syncIntroOutroFromUI);
+        });
+
         const renderReelsScenesUI = () => {
           const list = document.getElementById('reelsScenesList');
           if (!list) return;
@@ -2600,6 +2900,7 @@ jobs:
           document.getElementById('summaryCharCounter').textContent = `${editorial.summary.length} karakter`;
 
           reelsEngine.category = article.category || 'OYUN HABERİ';
+          reelsEngine.intro.headline = editorial.headline;
           reelsEngine.scenes.forEach((sc, i) => {
             sc.title = editorial.scenes[i]?.title || editorial.headline;
             sc.subtitle = editorial.scenes[i]?.subtitle || editorial.summary;
@@ -2607,8 +2908,7 @@ jobs:
             sc.loadedImg = null;
           });
           renderReelsScenesUI();
-
-          await generateNewAiDesign(false);
+          syncIntroOutroFromUI();
           await reelsEngine.preloadSceneImages({ category: article.category || 'OYUN HABERİ' });
         };
 
@@ -2750,6 +3050,7 @@ jobs:
           const sentences = summary.split(/(?<=[.!?])\s+/).filter(Boolean);
 
           reelsEngine.category = category || 'OYUN HABERİ';
+          reelsEngine.intro.headline = headline;
           reelsEngine.scenes[0].title = headline;
           reelsEngine.scenes[0].subtitle = sentences[0] || summary;
           reelsEngine.scenes[1].title = `${category || 'ÖNE ÇIKAN'} ÖZETİ`;
@@ -2758,8 +3059,8 @@ jobs:
           reelsEngine.scenes[2].subtitle = sentences[1] || summary;
 
           renderReelsScenesUI();
-          reelsEngine.renderFrame(reelsEngine.currentTime);
-          StudioUI.toast('Manşet ve özet Reels video sahnelerine uygulandı!', 'success');
+          syncIntroOutroFromUI();
+          StudioUI.toast('Manşet ve özet Intro, Sahneler ve Outro ile güncellendi!', 'success');
         });
 
         bind('btnCopyCaption', 'click', async () => {
@@ -2834,8 +3135,12 @@ jobs:
                 reelsEngine.aiBlueprint = item.aiBlueprint;
                 updateAiDnaCard(item.aiBlueprint);
               }
+              if (item.intro) reelsEngine.intro = { ...reelsEngine.intro, ...item.intro };
+              if (item.outro) reelsEngine.outro = { ...reelsEngine.outro, ...item.outro };
+              populateIntroOutroUI();
               if (item.scenes) reelsEngine.scenes = item.scenes;
               renderReelsScenesUI();
+              syncIntroOutroFromUI();
               await reelsEngine.preloadSceneImages();
               document.getElementById('projectsModal').classList.add('hidden');
               StudioUI.toast('Reels projesi yüklendi!', 'success');
@@ -2855,6 +3160,8 @@ jobs:
             title: document.getElementById('studioHeadlineInput').value,
             summary: document.getElementById('studioSummaryInput').value,
             aiBlueprint: reelsEngine.aiBlueprint,
+            intro: { ...reelsEngine.intro },
+            outro: { ...reelsEngine.outro },
             scenes: reelsEngine.scenes.map(({ id, duration, title, subtitle, imageUrl }) => ({ id, duration, title, subtitle, imageUrl }))
           });
           StudioUI.toast('Reels projesi IndexedDB veritabanına kaydedildi!', 'success');
