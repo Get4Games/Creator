@@ -118,7 +118,7 @@
               TAM ÜRETKEN AI TASARIM • ANİMASYONLU GEOMETRİ &amp; SESLİ REELS
             </span>
           </div>
-          <p class="text-[10px] sm:text-[11px] text-zinc-400 truncate">Sıfırdan AI Sahne &amp; Vektör Geometri Üretimi • Otomatik Haber &amp; Görsel • MP4 / WebM</p>
+          <p class="text-[10px] sm:text-[11px] text-zinc-400 truncate">Sıfırdan AI Sahne &amp; Vektör Geometri Üretimi • Özel Logo Intro/Outro • MP4 / WebM</p>
         </div>
       </div>
 
@@ -274,7 +274,7 @@
         <div class="order-first xl:order-last xl:col-span-5 w-full min-w-0 studio-grid-bg border border-zinc-800 rounded-2xl p-3 sm:p-3.5 flex flex-col items-center justify-center">
           <div class="w-full max-w-[250px] flex items-center justify-between text-[10px] text-zinc-400 mb-1.5 gap-2">
             <span id="activeReelsStyleBadge" class="font-bold text-violet-300 truncate">AI Üretimi Sahne</span>
-            <span id="reelsTimecodeLabel" class="font-mono text-indigo-400 font-bold shrink-0">00:00 / 00:12</span>
+            <span id="reelsTimecodeLabel" class="font-mono text-indigo-400 font-bold shrink-0">00:00 / 00:16</span>
           </div>
 
           <div class="w-full max-w-[235px] sm:max-w-[250px] aspect-[9/16] rounded-2xl overflow-hidden bg-black shadow-2xl border border-zinc-700/80 relative">
@@ -296,7 +296,7 @@
           </div>
         </div>
 
-        <!-- Sol (Mobilde Altta): AI Tasarım Parametreleri, Sahne Zaman Çizelgesi & Ses Kontrolleri -->
+        <!-- Sol (Mobilde Altta): AI Tasarım Parametreleri, Intro/Outro Logo Bölümü, Sahne Zaman Çizelgesi & Ses Kontrolleri -->
         <div class="order-last xl:order-first xl:col-span-7 w-full min-w-0 bg-studio-900 border border-zinc-800 rounded-2xl p-3 sm:p-3.5 flex flex-col gap-3">
 
           <!-- 1. Üretken AI Tasarım Kartı & Animasyonlu Geometri Özeti -->
@@ -331,15 +331,22 @@
             </div>
           </div>
 
-          <!-- 2. Intro (Açılış) & Outro (Kapanış CTA) Ayarları -->
-          <div class="p-3 rounded-xl bg-studio-950 border border-zinc-800 flex flex-col gap-2">
-            <div class="flex items-center justify-between">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">2. Intro (Açılış) &amp; Outro (Kapanış CTA)</h3>
-              <span class="text-[10px] text-violet-300 font-semibold">Otomatik Geometri &amp; Ses Geçişi</span>
+          <!-- 2. Intro (Açılış) & Outro (Kapanış CTA) + ÖZEL LOGO YÜKLEME BÖLÜMÜ -->
+          <div class="p-3 rounded-xl bg-studio-950 border border-zinc-800 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">2. Intro (Açılış), Outro (Kapanış) &amp; Marka Logosu</h3>
+              <div class="flex items-center gap-1.5">
+                <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/40 text-violet-200 text-[10px] font-extrabold transition flex items-center gap-1" title="Aynı logoyu hem Intro hem Outro sahnesine ekler">
+                  <span>🖼️</span>
+                  <span>Ortak Logo Yükle (Intro + Outro)</span>
+                  <input id="bothLogosUploadInput" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <!-- Intro Kutusu -->
-              <div class="p-2.5 rounded-xl bg-studio-900 border border-zinc-800 flex flex-col gap-1.5">
+              <div class="p-2.5 rounded-xl bg-studio-900 border border-zinc-800 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
                   <label class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-300 cursor-pointer">
                     <input id="introEnabledCheckbox" type="checkbox" checked class="accent-violet-500 rounded" />
@@ -350,11 +357,37 @@
                     <input id="introDurationInput" type="number" step="0.5" min="1" max="5" value="2" class="w-12 px-1 py-0.5 rounded bg-studio-950 border border-zinc-700 text-[11px] text-white text-center" />
                   </div>
                 </div>
+
+                <!-- Intro Logo Yükleme & Önizleme Satırı -->
+                <div class="p-2 rounded-lg bg-studio-950 border border-zinc-800/90 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div id="introLogoPreviewBox" class="w-9 h-9 rounded-lg bg-studio-900 border border-zinc-700 flex items-center justify-center shrink-0 overflow-hidden text-[10px] font-extrabold text-violet-400">
+                      G4G
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-bold text-zinc-200 truncate">Intro Logosu</div>
+                      <div class="flex items-center gap-1 mt-0.5">
+                        <span class="text-[9px] text-zinc-500">Boyut:</span>
+                        <input id="introLogoScaleInput" type="range" min="0.5" max="1.6" step="0.05" value="1" class="w-16 accent-violet-500 h-1 bg-zinc-800 rounded-lg cursor-pointer" />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <label class="cursor-pointer px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[10px] font-bold text-white transition">
+                      + Logo
+                      <input id="introLogoUploadInput" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <button id="btnClearIntroLogo" type="button" class="hidden px-1.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold" title="Intro logosunu kaldır">
+                      ✕
+                    </button>
+                  </div>
+                </div>
+
                 <input id="introTaglineInput" type="text" value="GET4GAMES SUNAR" placeholder="Açılış üst etiketi" class="w-full px-2 py-1 rounded-lg bg-studio-950 border border-zinc-800 text-[11px] font-bold text-white" />
               </div>
 
               <!-- Outro Kutusu -->
-              <div class="p-2.5 rounded-xl bg-studio-900 border border-zinc-800 flex flex-col gap-1.5">
+              <div class="p-2.5 rounded-xl bg-studio-900 border border-zinc-800 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
                   <label class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-amber-300 cursor-pointer">
                     <input id="outroEnabledCheckbox" type="checkbox" checked class="accent-violet-500 rounded" />
@@ -365,8 +398,36 @@
                     <input id="outroDurationInput" type="number" step="0.5" min="1.5" max="6" value="2.5" class="w-12 px-1 py-0.5 rounded bg-studio-950 border border-zinc-700 text-[11px] text-white text-center" />
                   </div>
                 </div>
-                <input id="outroTitleInput" type="text" value="GET4GAMES.COM" placeholder="Kapanış marka başlığı" class="w-full px-2 py-1 rounded-lg bg-studio-950 border border-zinc-800 text-[11px] font-bold text-white" />
-                <input id="outroCtaInput" type="text" value="Daha fazla oyun haberi &amp; inceleme için takip et!" placeholder="Kapanış çağrı metni" class="w-full px-2 py-1 rounded-lg bg-studio-950 border border-zinc-800 text-[11px] text-zinc-300" />
+
+                <!-- Outro Logo Yükleme & Önizleme Satırı -->
+                <div class="p-2 rounded-lg bg-studio-950 border border-zinc-800/90 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div id="outroLogoPreviewBox" class="w-9 h-9 rounded-lg bg-studio-900 border border-zinc-700 flex items-center justify-center shrink-0 overflow-hidden text-[10px] font-extrabold text-amber-400">
+                      G4G
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-bold text-zinc-200 truncate">Outro Logosu</div>
+                      <div class="flex items-center gap-1 mt-0.5">
+                        <span class="text-[9px] text-zinc-500">Boyut:</span>
+                        <input id="outroLogoScaleInput" type="range" min="0.5" max="1.6" step="0.05" value="1" class="w-16 accent-violet-500 h-1 bg-zinc-800 rounded-lg cursor-pointer" />
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <label class="cursor-pointer px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[10px] font-bold text-white transition">
+                      + Logo
+                      <input id="outroLogoUploadInput" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <button id="btnClearOutroLogo" type="button" class="hidden px-1.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold" title="Outro logosunu kaldır">
+                      ✕
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-1.5">
+                  <input id="outroTitleInput" type="text" value="GET4GAMES.COM" placeholder="Kapanış marka başlığı" class="w-full px-2 py-1 rounded-lg bg-studio-950 border border-zinc-800 text-[11px] font-bold text-white" />
+                  <input id="outroCtaInput" type="text" value="Daha fazla oyun haberi &amp; inceleme için takip et!" placeholder="Kapanış çağrı metni" class="w-full px-2 py-1 rounded-lg bg-studio-950 border border-zinc-800 text-[11px] text-zinc-300" />
+                </div>
               </div>
             </div>
           </div>
@@ -1393,14 +1454,20 @@ Kategori: ${article.category}
           enabled: true,
           duration: 2.0,
           tagline: 'GET4GAMES SUNAR',
-          headline: 'Get4Games AI Reels Stüdyosu'
+          headline: 'Get4Games AI Reels Stüdyosu',
+          logoDataUrl: '',
+          logoImg: null,
+          logoScale: 1.0
         };
 
         this.outro = {
           enabled: true,
           duration: 2.5,
           title: 'GET4GAMES.COM',
-          cta: 'Daha fazla oyun haberi & inceleme için takip et!'
+          cta: 'Daha fazla oyun haberi & inceleme için takip et!',
+          logoDataUrl: '',
+          logoImg: null,
+          logoScale: 1.0
         };
 
         this.scenes = [
@@ -1451,9 +1518,6 @@ Kategori: ${article.category}
         return total > 0 ? total : 12;
       }
 
-      /**
-       * CANLI ÖNİZLEME, WEBM VE MP4 DIŞA AKTARIM İÇİN TEK ORTAK SES PROFİLİ
-       */
       getSynthConfig(mode) {
         if (mode === 'cinematic') {
           return {
@@ -1656,6 +1720,21 @@ Kategori: ${article.category}
         ctx.drawImage(img, dx, dy, dw, dh);
       }
 
+      drawCustomLogo(ctx, img, cx, cy, maxW, maxH, scale = 1, glowColor = '#8B5CF6') {
+        if (!img) return;
+        const iw = img.naturalWidth || img.width || 256;
+        const ih = img.naturalHeight || img.height || 256;
+        const fit = Math.min(maxW / iw, maxH / ih) * scale;
+        const dw = iw * fit;
+        const dh = ih * fit;
+
+        ctx.save();
+        ctx.shadowColor = StudioUI.colorWithAlpha(glowColor, 0.45);
+        ctx.shadowBlur = 24;
+        ctx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+        ctx.restore();
+      }
+
       fitTextBlock(ctx, text, maxWidth, maxHeight, startSize = 40, minSize = 18, fontWeight = '800', fontFamily = 'Inter, sans-serif') {
         const clean = String(text || '').trim();
         if (!clean) return { size: startSize, lineHeight: Math.round(startSize * 1.24), lines: [], totalHeight: 0 };
@@ -1849,30 +1928,35 @@ Kategori: ${article.category}
         this.renderAnimatedGeometries(ctx, W, H, timeSec, pal, geo);
 
         const cx = W * 0.5;
-        const cy = H * 0.34;
-        const emblemScale = 0.65 + easeOut * 0.35;
+        const cy = H * 0.33;
+        const emblemScale = 0.68 + easeOut * 0.32;
 
         ctx.save();
         ctx.translate(cx, cy);
         ctx.scale(emblemScale, emblemScale);
 
-        ctx.strokeStyle = StudioUI.colorWithAlpha(pal.accent2, 0.55);
+        ctx.strokeStyle = StudioUI.colorWithAlpha(pal.accent2, 0.52);
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(0, 0, 128 + Math.sin(timeSec * 4) * 8, 0, Math.PI * 2);
+        ctx.arc(0, 0, 134 + Math.sin(timeSec * 4) * 8, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.fillStyle = StudioUI.colorWithAlpha(pal.bg1, 0.88);
-        ctx.strokeStyle = pal.accent;
-        ctx.lineWidth = 5;
-        this.drawPolygon(ctx, 0, 0, 6, 98, timeSec * 0.6);
-        ctx.fill();
-        ctx.stroke();
+        if (this.intro.logoImg) {
+          const userScale = Number(this.intro.logoScale) || 1;
+          this.drawCustomLogo(ctx, this.intro.logoImg, 0, 0, 260, 175, userScale, pal.accent);
+        } else {
+          ctx.fillStyle = StudioUI.colorWithAlpha(pal.bg1, 0.88);
+          ctx.strokeStyle = pal.accent;
+          ctx.lineWidth = 5;
+          this.drawPolygon(ctx, 0, 0, 6, 98, timeSec * 0.6);
+          ctx.fill();
+          ctx.stroke();
 
-        ctx.fillStyle = pal.textMain;
-        ctx.font = '900 44px "Plus Jakarta Sans", Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('G4G', 0, 15);
+          ctx.fillStyle = pal.textMain;
+          ctx.font = '900 44px "Plus Jakarta Sans", Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('G4G', 0, 15);
+        }
         ctx.restore();
 
         const slideY = (1 - easeOut) * 34;
@@ -1919,7 +2003,9 @@ Kategori: ${article.category}
         const cardX = 44;
         const ctaText = String(segment.subtitle || 'Daha fazla oyun haberi için takip et!').trim();
         const ctaFit = this.fitTextBlock(ctx, ctaText, cardW - 64, 190, 28, 20, '600', 'Inter, sans-serif');
-        const cardH = 360 + ctaFit.totalHeight;
+        const hasCustomLogo = Boolean(this.outro.logoImg);
+        const logoZoneH = hasCustomLogo ? 150 : 120;
+        const cardH = 250 + logoZoneH + ctaFit.totalHeight;
         const cardY = (H - cardH) * 0.5 + slideY;
 
         ctx.fillStyle = pal.surface;
@@ -1930,27 +2016,34 @@ Kategori: ${article.category}
         ctx.lineWidth = 3.5;
         ctx.stroke();
 
-        ctx.save();
-        ctx.translate(cx, cardY + 86);
-        ctx.fillStyle = pal.accent;
-        this.drawPolygon(ctx, 0, 0, 6, 46, -timeSec * 0.7);
-        ctx.fill();
-        ctx.fillStyle = pal.isLight ? '#FFFFFF' : '#09090B';
-        ctx.font = '900 24px "Plus Jakarta Sans", Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('G4G', 0, 9);
-        ctx.restore();
+        const logoCenterY = cardY + (hasCustomLogo ? 94 : 84);
+        if (this.outro.logoImg) {
+          const userScale = Number(this.outro.logoScale) || 1;
+          this.drawCustomLogo(ctx, this.outro.logoImg, cx, logoCenterY, 240, 120, userScale, pal.accent);
+        } else {
+          ctx.save();
+          ctx.translate(cx, logoCenterY);
+          ctx.fillStyle = pal.accent;
+          this.drawPolygon(ctx, 0, 0, 6, 46, -timeSec * 0.7);
+          ctx.fill();
+          ctx.fillStyle = pal.isLight ? '#FFFFFF' : '#09090B';
+          ctx.font = '900 24px "Plus Jakarta Sans", Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('G4G', 0, 9);
+          ctx.restore();
+        }
 
         ctx.textAlign = 'center';
         const brandTitle = String(segment.title || 'GET4GAMES.COM').toUpperCase();
         const brandFit = this.fitTextBlock(ctx, brandTitle, cardW - 56, 80, 40, 26, '900', headFont);
+        const brandY = cardY + logoZoneH + 42;
         ctx.fillStyle = pal.textMain;
         ctx.font = `900 ${brandFit.size}px ${headFont}`;
         brandFit.lines.forEach((line, i) => {
-          ctx.fillText(line, cx, cardY + 162 + brandFit.size * 0.6 + i * brandFit.lineHeight);
+          ctx.fillText(line, cx, brandY + brandFit.size * 0.6 + i * brandFit.lineHeight);
         });
 
-        const ctaStartY = cardY + 216;
+        const ctaStartY = brandY + 52;
         ctx.fillStyle = pal.textMuted;
         ctx.font = `600 ${ctaFit.size}px Inter, sans-serif`;
         ctaFit.lines.forEach((line, i) => {
@@ -2256,9 +2349,6 @@ Kategori: ${article.category}
         }
       }
 
-      /**
-       * MP4 DIŞA AKTARIM SES OLUŞTURUCUSU — CANLI ÖNİZLEME İLE BİREBİR AYNI SENTEZLEYİCİ PROFİLİNİ KULLANIR
-       */
       async createAudioTrackBuffer(totalSeconds, mode) {
         if (mode === 'mute') return null;
         const sampleRate = 44100;
@@ -2580,7 +2670,7 @@ Kategori: ${article.category}
         if (typeof indexedDB === 'undefined') return;
         return new Promise((resolve) => {
           try {
-            const req = indexedDB.open('Get4GamesReelsStudioV7', 1);
+            const req = indexedDB.open('Get4GamesReelsStudioV8', 1);
             req.onupgradeneeded = (e) => {
               const db = e.target.result;
               if (!db.objectStoreNames.contains('projects')) {
@@ -2651,7 +2741,7 @@ Kategori: ${article.category}
       root.file('index.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML);
       root.file('.nojekyll', '');
       root.file('.gitignore', 'node_modules/\n.env\n.env.local\n.DS_Store\n*.log\n');
-      root.file('README.md', '# Get4Games AI Reels Studio\n\nTam Üretken AI Tasarım Motoru, Animasyonlu Geometri & Sesli Reels video stüdyosu.\n');
+      root.file('README.md', '# Get4Games AI Reels Studio\n\nTam Üretken AI Tasarım Motoru, Özel Logo Destekli Intro/Outro, Animasyonlu Geometri & Sesli Reels video stüdyosu.\n');
       root.folder('.github/workflows').file('deploy.yml', `name: Deploy to GitHub Pages
 on:
   push:
@@ -2762,6 +2852,129 @@ jobs:
         bind('btnReelsAiDesignShortcut', 'click', () => generateNewAiDesign(true));
         bind('btnMobileAiGen', 'click', () => generateNewAiDesign(true));
 
+        /**
+         * INTRO & OUTRO LOGO ÖNİZLEME VE YÜKLEME YÖNETİMİ
+         */
+        const updateLogoPreviewsUI = () => {
+          const introBox = document.getElementById('introLogoPreviewBox');
+          const clearIntroBtn = document.getElementById('btnClearIntroLogo');
+          if (introBox) {
+            if (reelsEngine.intro.logoDataUrl) {
+              introBox.innerHTML = `<img src="${reelsEngine.intro.logoDataUrl}" alt="Intro Logo" class="w-full h-full object-contain p-0.5" />`;
+              if (clearIntroBtn) clearIntroBtn.classList.remove('hidden');
+            } else {
+              introBox.textContent = 'G4G';
+              if (clearIntroBtn) clearIntroBtn.classList.add('hidden');
+            }
+          }
+
+          const outroBox = document.getElementById('outroLogoPreviewBox');
+          const clearOutroBtn = document.getElementById('btnClearOutroLogo');
+          if (outroBox) {
+            if (reelsEngine.outro.logoDataUrl) {
+              outroBox.innerHTML = `<img src="${reelsEngine.outro.logoDataUrl}" alt="Outro Logo" class="w-full h-full object-contain p-0.5" />`;
+              if (clearOutroBtn) clearOutroBtn.classList.remove('hidden');
+            } else {
+              outroBox.textContent = 'G4G';
+              if (clearOutroBtn) clearOutroBtn.classList.add('hidden');
+            }
+          }
+        };
+
+        const applyLogoDataUrl = async (target, dataUrl) => {
+          if (!dataUrl) {
+            if (target === 'intro' || target === 'both') {
+              reelsEngine.intro.logoDataUrl = '';
+              reelsEngine.intro.logoImg = null;
+            }
+            if (target === 'outro' || target === 'both') {
+              reelsEngine.outro.logoDataUrl = '';
+              reelsEngine.outro.logoImg = null;
+            }
+            updateLogoPreviewsUI();
+            reelsEngine.renderFrame(reelsEngine.currentTime);
+            return;
+          }
+
+          const img = await imageLoader.loadHtmlImage(dataUrl, { title: 'Logo' });
+          if (target === 'intro' || target === 'both') {
+            reelsEngine.intro.logoDataUrl = dataUrl;
+            reelsEngine.intro.logoImg = img;
+          }
+          if (target === 'outro' || target === 'both') {
+            reelsEngine.outro.logoDataUrl = dataUrl;
+            reelsEngine.outro.logoImg = img;
+          }
+          updateLogoPreviewsUI();
+          reelsEngine.renderFrame(reelsEngine.currentTime);
+        };
+
+        const readFileAsDataUrl = (file) => new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Dosya okunamadı'));
+          reader.readAsDataURL(file);
+        });
+
+        bind('bothLogosUploadInput', 'change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const dataUrl = await readFileAsDataUrl(file);
+            await applyLogoDataUrl('both', dataUrl);
+            StudioUI.toast('Marka logosu hem Intro hem Outro sahnesine eklendi!', 'success');
+          } catch {
+            StudioUI.toast('Logo yüklenemedi.', 'error');
+          }
+          e.target.value = '';
+        });
+
+        bind('introLogoUploadInput', 'change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const dataUrl = await readFileAsDataUrl(file);
+            await applyLogoDataUrl('intro', dataUrl);
+            StudioUI.toast('Özel Intro logosu eklendi!', 'success');
+          } catch {
+            StudioUI.toast('Intro logosu yüklenemedi.', 'error');
+          }
+          e.target.value = '';
+        });
+
+        bind('outroLogoUploadInput', 'change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const dataUrl = await readFileAsDataUrl(file);
+            await applyLogoDataUrl('outro', dataUrl);
+            StudioUI.toast('Özel Outro logosu eklendi!', 'success');
+          } catch {
+            StudioUI.toast('Outro logosu yüklenemedi.', 'error');
+          }
+          e.target.value = '';
+        });
+
+        bind('btnClearIntroLogo', 'click', async () => {
+          await applyLogoDataUrl('intro', '');
+          StudioUI.toast('Intro logosu kaldırıldı; varsayılan G4G amblemine dönüldü.', 'info');
+        });
+
+        bind('btnClearOutroLogo', 'click', async () => {
+          await applyLogoDataUrl('outro', '');
+          StudioUI.toast('Outro logosu kaldırıldı; varsayılan G4G amblemine dönüldü.', 'info');
+        });
+
+        bind('introLogoScaleInput', 'input', (e) => {
+          reelsEngine.intro.logoScale = Number(e.target.value) || 1;
+          reelsEngine.renderFrame(reelsEngine.currentTime);
+        });
+
+        bind('outroLogoScaleInput', 'input', (e) => {
+          reelsEngine.outro.logoScale = Number(e.target.value) || 1;
+          reelsEngine.renderFrame(reelsEngine.currentTime);
+        });
+
         const syncIntroOutroFromUI = () => {
           reelsEngine.intro.enabled = Boolean(document.getElementById('introEnabledCheckbox')?.checked);
           reelsEngine.intro.duration = Math.max(1, Math.min(5, Number(document.getElementById('introDurationInput')?.value) || 2));
@@ -2782,17 +2995,22 @@ jobs:
           const ic = document.getElementById('introEnabledCheckbox');
           const id = document.getElementById('introDurationInput');
           const it = document.getElementById('introTaglineInput');
+          const is = document.getElementById('introLogoScaleInput');
           const oc = document.getElementById('outroEnabledCheckbox');
           const od = document.getElementById('outroDurationInput');
           const ot = document.getElementById('outroTitleInput');
           const oa = document.getElementById('outroCtaInput');
+          const os = document.getElementById('outroLogoScaleInput');
           if (ic) ic.checked = Boolean(reelsEngine.intro.enabled);
           if (id) id.value = reelsEngine.intro.duration;
           if (it) it.value = reelsEngine.intro.tagline;
+          if (is) is.value = reelsEngine.intro.logoScale || 1;
           if (oc) oc.checked = Boolean(reelsEngine.outro.enabled);
           if (od) od.value = reelsEngine.outro.duration;
           if (ot) ot.value = reelsEngine.outro.title;
           if (oa) oa.value = reelsEngine.outro.cta;
+          if (os) os.value = reelsEngine.outro.logoScale || 1;
+          updateLogoPreviewsUI();
         };
 
         ['introEnabledCheckbox', 'introDurationInput', 'outroEnabledCheckbox', 'outroDurationInput'].forEach((id) => {
@@ -3135,8 +3353,18 @@ jobs:
                 reelsEngine.aiBlueprint = item.aiBlueprint;
                 updateAiDnaCard(item.aiBlueprint);
               }
-              if (item.intro) reelsEngine.intro = { ...reelsEngine.intro, ...item.intro };
-              if (item.outro) reelsEngine.outro = { ...reelsEngine.outro, ...item.outro };
+              if (item.intro) {
+                reelsEngine.intro = { ...reelsEngine.intro, ...item.intro, logoImg: null };
+                if (item.intro.logoDataUrl) {
+                  reelsEngine.intro.logoImg = await imageLoader.loadHtmlImage(item.intro.logoDataUrl, { title: 'Intro Logo' });
+                }
+              }
+              if (item.outro) {
+                reelsEngine.outro = { ...reelsEngine.outro, ...item.outro, logoImg: null };
+                if (item.outro.logoDataUrl) {
+                  reelsEngine.outro.logoImg = await imageLoader.loadHtmlImage(item.outro.logoDataUrl, { title: 'Outro Logo' });
+                }
+              }
               populateIntroOutroUI();
               if (item.scenes) reelsEngine.scenes = item.scenes;
               renderReelsScenesUI();
@@ -3160,11 +3388,25 @@ jobs:
             title: document.getElementById('studioHeadlineInput').value,
             summary: document.getElementById('studioSummaryInput').value,
             aiBlueprint: reelsEngine.aiBlueprint,
-            intro: { ...reelsEngine.intro },
-            outro: { ...reelsEngine.outro },
+            intro: {
+              enabled: reelsEngine.intro.enabled,
+              duration: reelsEngine.intro.duration,
+              tagline: reelsEngine.intro.tagline,
+              headline: reelsEngine.intro.headline,
+              logoDataUrl: reelsEngine.intro.logoDataUrl || '',
+              logoScale: reelsEngine.intro.logoScale || 1
+            },
+            outro: {
+              enabled: reelsEngine.outro.enabled,
+              duration: reelsEngine.outro.duration,
+              title: reelsEngine.outro.title,
+              cta: reelsEngine.outro.cta,
+              logoDataUrl: reelsEngine.outro.logoDataUrl || '',
+              logoScale: reelsEngine.outro.logoScale || 1
+            },
             scenes: reelsEngine.scenes.map(({ id, duration, title, subtitle, imageUrl }) => ({ id, duration, title, subtitle, imageUrl }))
           });
-          StudioUI.toast('Reels projesi IndexedDB veritabanına kaydedildi!', 'success');
+          StudioUI.toast('Reels projesi logolarıyla birlikte IndexedDB veritabanına kaydedildi!', 'success');
         });
 
         bind('btnOpenProjects', 'click', async () => {
