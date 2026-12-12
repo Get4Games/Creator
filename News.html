@@ -1,0 +1,3097 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Get4Games Creator Studio — Otomatik Post &amp; Sesli Reels Stüdyosu</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+          },
+          colors: {
+            studio: {
+              950: '#09090B',
+              900: '#111216',
+              850: '#171920',
+              800: '#1F222B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Fabric.js & JSZip -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <style>
+    body {
+      background-color: #09090B;
+      color: #F4F4F5;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111216;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272A;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6366F1;
+    }
+
+    .studio-grid-bg {
+      background-color: #0C0D10;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.08), transparent 55%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+    }
+
+    .canvas-container {
+      margin: 0 auto !important;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.09);
+    }
+  </style>
+
+  <script>
+    window.addEventListener('error', function (e) {
+      const box = document.getElementById('globalErrorBanner');
+      const msg = document.getElementById('globalErrorText');
+      if (box && msg && e && e.message) {
+        msg.textContent = e.message;
+        box.classList.remove('hidden');
+      }
+    });
+  </script>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- Küresel Hata Uyarı Bandı -->
+  <div id="globalErrorBanner" class="hidden bg-rose-950/90 border-b border-rose-500/40 px-4 py-2 text-xs text-rose-200 flex items-center justify-between gap-3">
+    <div><strong class="font-bold">Sistem Uyarısı:</strong> <span id="globalErrorText"></span></div>
+    <button type="button" onclick="document.getElementById('globalErrorBanner').classList.add('hidden')" class="px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-white">Kapat</button>
+  </div>
+
+  <!-- ÜST EDİTORYAL NAVİGASYON BAR -->
+  <header class="bg-studio-900/95 backdrop-blur-md border-b border-zinc-800 sticky top-0 z-40">
+    <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+
+      <!-- Sol: Sade & Modern Marka Başlığı -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shrink-0 shadow-lg shadow-indigo-600/20 font-display font-extrabold text-white text-sm tracking-tighter">
+          G4G
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-sm sm:text-base tracking-tight text-white truncate">
+              Get4Games <span class="text-zinc-400 font-semibold">Creator Studio</span>
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+              24 POST • 12 REELS ŞABLONU
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-400 truncate">Otomatik Haber Aktarımı • AI Başlık &amp; Özet • Sesli Reels Motoru</p>
+        </div>
+      </div>
+
+      <!-- Orta: Stüdyo Mod Seçici -->
+      <div class="flex items-center bg-studio-950 p-1 rounded-xl border border-zinc-800 order-3 sm:order-2 w-full sm:w-auto justify-center">
+        <button id="tabModePost" type="button" class="flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-md flex items-center justify-center gap-1.5">
+          <span>🖼️</span>
+          <span>Post &amp; Carousel (24)</span>
+        </button>
+        <button id="tabModeReels" type="button" class="flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-zinc-400 hover:text-white flex items-center justify-center gap-1.5">
+          <span>🎬</span>
+          <span>Sesli Reels Video (12)</span>
+        </button>
+      </div>
+
+      <!-- Sağ: Yerel Projeler, AI Ayarları & GitHub Repo -->
+      <div class="flex items-center gap-1.5 order-2 sm:order-3">
+        <button id="btnOpenProjects" type="button" class="px-2.5 py-1.5 rounded-xl bg-studio-800 hover:bg-zinc-700 border border-zinc-700/70 text-xs font-semibold text-zinc-200 flex items-center gap-1.5 transition" title="Yerel Projeler (IndexedDB)">
+          <span>💾</span>
+          <span class="hidden md:inline">Projeler</span>
+        </button>
+        <button id="btnOpenAiModal" type="button" class="px-2.5 py-1.5 rounded-xl bg-studio-800 hover:bg-zinc-700 border border-zinc-700/70 text-xs font-semibold text-zinc-200 flex items-center gap-1.5 transition" title="Gemini AI Anahtarı (İsteğe Bağlı)">
+          <span>✨</span>
+          <span class="hidden md:inline">AI Ayarı</span>
+        </button>
+        <button id="btnDownloadRepoZip" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold flex items-center gap-1.5 transition" title="GitHub Reposu İçin Tüm Dosyaları İndir">
+          <span>📦</span>
+          <span class="hidden sm:inline">GitHub Repo (.ZIP)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ANA ÇALIŞMA ALANI -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- SOL PANEL (3 Sütun): Get4Games Otomatik Haber Akışı & İçerik Görselleri -->
+    <aside class="lg:col-span-4 xl:col-span-3 bg-studio-900 border border-zinc-800 rounded-2xl p-3.5 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h2 class="text-xs sm:text-sm font-extrabold text-white tracking-tight">Get4Games Haber Akışı</h2>
+          </div>
+          <p id="feedStatusText" class="text-[11px] text-zinc-400 mt-0.5">get4games.com bağlanıyor...</p>
+        </div>
+        <button id="btnRefreshFeed" type="button" class="px-2.5 py-1 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-[11px] font-bold transition shrink-0">
+          ↻ Yenile
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <input id="feedSearchInput" type="search" placeholder="Haber başlığı veya kategori ara..." class="w-full px-3 py-1.5 rounded-xl bg-studio-950 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500" />
+        <div class="flex items-center gap-1.5">
+          <label class="flex-1 cursor-pointer px-2.5 py-1.5 rounded-xl bg-studio-850 hover:bg-studio-800 border border-zinc-800 text-[10px] font-semibold text-zinc-300 text-center transition">
+            📄 RSS XML / JSON İçe Aktar
+            <input id="importFeedFileInput" type="file" accept=".xml,.rss,.json,application/json,text/xml" class="hidden" />
+          </label>
+          <button id="btnLoadSampleFeed" type="button" class="px-2.5 py-1.5 rounded-xl bg-studio-850 hover:bg-studio-800 border border-zinc-800 text-[10px] font-semibold text-zinc-300 transition">
+            Örnekler
+          </button>
+        </div>
+      </div>
+
+      <div id="feedNoticeBox" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed"></div>
+
+      <div id="articlesList" class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-y-auto lg:max-h-[370px] pb-1 lg:pr-1">
+        <!-- JS ile doldurulur -->
+      </div>
+
+      <!-- Seçili Haberin Görselleri -->
+      <div class="border-t border-zinc-800 pt-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div>
+            <h3 class="text-xs font-extrabold text-white">Haberdeki Tüm Görseller</h3>
+            <p class="text-[10px] text-zinc-400">Tıklayarak Post'a veya aktif Reels sahnesine ekleyin</p>
+          </div>
+          <label class="cursor-pointer px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[10px] font-semibold text-white transition shrink-0">
+            + Görsel Yükle
+            <input id="uploadLocalImageInput" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+        <div id="articleImagesGallery" class="grid grid-cols-3 gap-1.5 max-h-36 overflow-y-auto pr-0.5">
+          <!-- JS ile doldurulur -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- SAĞ / MERKEZ ÇALIŞMA ALANI (9 Sütun) -->
+    <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-3.5 min-w-0">
+
+      <!-- ÜST AKILLI İÇERİK & AI ÖZET PANELİ -->
+      <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-3.5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wide">AI Editör</span>
+            <h2 class="text-xs sm:text-sm font-extrabold text-white">Otomatik Manşet, Gerçek Haber Özeti &amp; Açıklama</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnRunAiSummary" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-md">
+              <span>✨</span>
+              <span>AI ile Özetle &amp; Yenile</span>
+            </button>
+            <button id="btnApplyTextToStudios" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs font-bold transition">
+              ✓ Görsel &amp; Videoya Uygula
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <div class="md:col-span-5 flex flex-col gap-2">
+            <div class="flex gap-2">
+              <div class="w-1/3">
+                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Kategori</label>
+                <input id="studioCategoryInput" type="text" class="w-full px-2.5 py-1.5 rounded-xl bg-studio-950 border border-zinc-800 text-xs font-bold text-indigo-400 focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div class="w-2/3">
+                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Görsel &amp; Video Ana Manşeti</label>
+                <input id="studioHeadlineInput" type="text" class="w-full px-2.5 py-1.5 rounded-xl bg-studio-950 border border-zinc-800 text-xs font-bold text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[10px] font-bold uppercase text-zinc-400">Sosyal Medya Paylaşım Açıklaması</label>
+                <button id="btnCopyCaption" type="button" class="text-[10px] font-bold text-indigo-400 hover:underline">📋 Kopyala</button>
+              </div>
+              <textarea id="studioCaptionInput" rows="2" class="w-full px-2.5 py-1.5 rounded-xl bg-studio-950 border border-zinc-800 text-xs text-zinc-200 focus:outline-none focus:border-indigo-500 resize-none"></textarea>
+            </div>
+          </div>
+
+          <div class="md:col-span-7 flex flex-col">
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[10px] font-bold uppercase text-zinc-400">Gerçek Haber Özeti (Post Kartına ve Reels Videosuna Otomatik Yazılır)</label>
+              <span id="summaryCharCounter" class="text-[10px] text-zinc-400 font-mono">0 karakter</span>
+            </div>
+            <textarea id="studioSummaryInput" rows="3" class="flex-1 w-full px-3 py-1.5 rounded-xl bg-studio-950 border border-zinc-800 text-xs text-zinc-100 leading-relaxed focus:outline-none focus:border-indigo-500 resize-none" placeholder="Haber özeti burada oluşturulur..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- MOD 1: POST & OTO-CAROUSEL STÜDYOSU (24 ŞABLON)           -->
+      <!-- ========================================================= -->
+      <div id="postStudioPanel" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+        <!-- Sol Kontrol Kolonu (7 Sütun) -->
+        <div class="xl:col-span-7 bg-studio-900 border border-zinc-800 rounded-2xl p-3.5 flex flex-col gap-3">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">1. Tasarım Şablonları (24 Şablon)</h3>
+              <div class="flex items-center gap-1" id="postCategoryFilters">
+                <button type="button" data-cat="all" class="pcat-btn px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-bold">Tümü (24)</button>
+                <button type="button" data-cat="editorial" class="pcat-btn px-2 py-0.5 rounded-md bg-studio-800 text-zinc-400 hover:text-white text-[10px] font-bold">Editoryal</button>
+                <button type="button" data-cat="review" class="pcat-btn px-2 py-0.5 rounded-md bg-studio-800 text-zinc-400 hover:text-white text-[10px] font-bold">İnceleme</button>
+                <button type="button" data-cat="news" class="pcat-btn px-2 py-0.5 rounded-md bg-studio-800 text-zinc-400 hover:text-white text-[10px] font-bold">Haber</button>
+                <button type="button" data-cat="showcase" class="pcat-btn px-2 py-0.5 rounded-md bg-studio-800 text-zinc-400 hover:text-white text-[10px] font-bold">Vitrin</button>
+              </div>
+            </div>
+
+            <div id="postTemplateGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-[225px] overflow-y-auto pr-1">
+              <!-- 24 Şablon JS ile dinamik oluşturulur -->
+            </div>
+          </div>
+
+          <!-- Boyut & İnceleme Puanı -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-zinc-400 mb-1">Tuval Boyutu</label>
+              <select id="postAspectSelect" class="w-full px-2.5 py-1.5 rounded-xl bg-studio-950 border border-zinc-800 text-xs font-bold text-white">
+                <option value="1:1">1:1 Kare Post (1080×1080)</option>
+                <option value="4:5" selected>4:5 Dikey Post (1080×1350)</option>
+                <option value="9:16">9:16 Story (1080×1920)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-zinc-400 mb-1">Puan / Yüzde / Etiket Değeri</label>
+              <input id="postScoreInput" type="text" value="9.4" class="w-full px-2.5 py-1.5 rounded-xl bg-studio-950 border border-zinc-800 text-xs font-extrabold text-indigo-400" />
+            </div>
+          </div>
+
+          <!-- Carousel Slayt Seçici -->
+          <div id="carouselSlidesBar" class="hidden p-2.5 rounded-xl bg-studio-950 border border-zinc-800">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-extrabold text-indigo-400">Oto-Carousel Slaytları</span>
+              <span class="text-[10px] text-zinc-400">4 Slayt Hazır</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5" id="carouselSlideButtons">
+              <button type="button" data-slide="0" class="slide-btn py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">1. Kapak</button>
+              <button type="button" data-slide="1" class="slide-btn py-1 rounded-lg bg-studio-800 text-zinc-300 text-xs font-bold">2. Özet</button>
+              <button type="button" data-slide="2" class="slide-btn py-1 rounded-lg bg-studio-800 text-zinc-300 text-xs font-bold">3. Detay</button>
+              <button type="button" data-slide="3" class="slide-btn py-1 rounded-lg bg-studio-800 text-zinc-300 text-xs font-bold">4. Sonuç</button>
+            </div>
+          </div>
+
+          <!-- Seçili Metin Katmanı Düzenleyici -->
+          <div class="p-2.5 rounded-xl bg-studio-950 border border-zinc-800">
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[10px] font-bold text-zinc-300">Tuval Üzerindeki Seçili Metin</label>
+              <button id="btnAddCustomBadge" type="button" class="text-[10px] font-bold text-indigo-400 hover:underline">+ Özel Etiket Ekle</button>
+            </div>
+            <textarea id="postSelectedTextInput" rows="2" placeholder="Tuvalde bir yazıya tıklayarak doğrudan düzenleyebilirsiniz..." class="w-full px-2.5 py-1 rounded-lg bg-studio-900 border border-zinc-800 text-xs text-white resize-none focus:outline-none focus:border-indigo-500"></textarea>
+          </div>
+
+          <!-- Canlı Animasyon & İndirme Butonları -->
+          <div class="flex flex-col gap-2">
+            <button id="btnTogglePostAnim" type="button" class="w-full py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 font-extrabold text-xs transition flex items-center justify-center gap-2">
+              <span>✨</span>
+              <span id="postAnimBtnLabel">Canlı Post Animasyonunu Başlat</span>
+            </button>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <button id="btnExportPostPng" type="button" class="py-2 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 font-extrabold text-[11px] transition">
+                ⬇ PNG (HD)
+              </button>
+              <button id="btnExportPostJpg" type="button" class="py-2 rounded-xl bg-studio-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-[11px] transition">
+                ⬇ JPG
+              </button>
+              <button id="btnExportAnimatedPostWebm" type="button" class="py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-extrabold text-[11px] transition">
+                🎞 WebM
+              </button>
+              <button id="btnExportCarouselZip" type="button" class="py-2 rounded-xl bg-studio-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-[11px] transition">
+                📦 Slayt ZIP
+              </button>
+            </div>
+
+            <button id="btnSavePostProject" type="button" class="w-full py-1.5 rounded-xl bg-studio-950 hover:bg-studio-850 border border-zinc-800 text-zinc-300 font-semibold text-[11px] transition">
+              💾 Yerel Stüdyoya Kaydet (IndexedDB)
+            </button>
+          </div>
+        </div>
+
+        <!-- Sağ: Kompakt Responsive Post Tuval Sahnesi (5 Sütun) -->
+        <div class="xl:col-span-5 studio-grid-bg border border-zinc-800 rounded-2xl p-3.5 flex flex-col items-center justify-center min-h-[360px] sm:min-h-[430px]">
+          <div class="w-full flex items-center justify-between text-[10px] text-zinc-400 mb-2 px-1">
+            <span>Canlı Tuval Önizleme</span>
+            <span id="postCanvasDimensionBadge" class="font-mono text-indigo-400 font-bold">1080 × 1350 px</span>
+          </div>
+          <div id="postStageWrapper" class="w-full flex items-center justify-center overflow-hidden">
+            <canvas id="postFabricCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- MOD 2: SESLİ & ANİMASYONLU REELS VİDEO STÜDYOSU (12 TEMA) -->
+      <!-- ========================================================= -->
+      <div id="reelsStudioPanel" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+        <!-- Sol: Sahne Zaman Çizelgesi, Ses & Tema Kontrolleri (7 Sütun) -->
+        <div class="xl:col-span-7 bg-studio-900 border border-zinc-800 rounded-2xl p-3.5 flex flex-col gap-3">
+
+          <!-- 12 Reels Video Tasarım Teması -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">1. Reels Video Tasarım Temaları (12 Tema)</h3>
+              <span class="text-[10px] text-indigo-400 font-bold">Başlık &amp; Özet Senkron</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-[185px] overflow-y-auto pr-1" id="reelsThemeButtons">
+              <!-- 12 Tema JS ile doldurulur -->
+            </div>
+          </div>
+
+          <!-- Sahne Zaman Çizelgesi (3 Sahne) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">2. Video Sahneleri (Başlık, Özet &amp; Görsel)</h3>
+              <span id="reelsTotalDurationBadge" class="text-[11px] font-mono font-bold text-indigo-400">Toplam: 12.0 sn</span>
+            </div>
+            <div id="reelsScenesList" class="flex flex-col gap-1.5 max-h-[235px] overflow-y-auto pr-1">
+              <!-- JS ile doldurulur -->
+            </div>
+          </div>
+
+          <!-- Ses Motoru -->
+          <div class="p-2.5 rounded-xl bg-studio-950 border border-zinc-800 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                <span>🎵</span>
+                <span>Reels Ses &amp; Müzik Katmanı</span>
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-bold">Web Audio Aktif</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select id="reelsAudioModeSelect" class="w-full px-2.5 py-1.5 rounded-xl bg-studio-900 border border-zinc-800 text-xs font-bold text-white">
+                <option value="cyber">⚡ Modern Gaming Beat (Dahili)</option>
+                <option value="cinematic">🌌 Sinematik Oyun Atmosferi (Dahili)</option>
+                <option value="breaking">🚨 Dinamik Haber Bülteni (Dahili)</option>
+                <option value="custom">📁 Yüklenen Ses Dosyası</option>
+                <option value="mute">🔇 Sessiz Video</option>
+              </select>
+
+              <label class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-studio-900 hover:bg-studio-800 border border-zinc-800 text-xs font-semibold text-zinc-300 text-center truncate">
+                <span id="customAudioFileName">🎧 MP3 / WAV Ses Yükle</span>
+                <input id="reelsCustomAudioInput" type="file" accept="audio/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Tarayıcı Codec Desteği -->
+          <div id="codecSupportBanner" class="p-2 rounded-xl bg-studio-950 border border-zinc-800 text-[10px] text-zinc-300 flex items-center justify-between gap-2">
+            <span>Tarayıcı video kodlayıcı kontrol ediliyor...</span>
+          </div>
+
+          <!-- Video İlerleme Çubuğu -->
+          <div id="reelsExportProgressBox" class="hidden p-2.5 rounded-xl bg-studio-950 border border-indigo-500/40">
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span id="reelsExportStatusText" class="text-indigo-300">Video oluşturuluyor...</span>
+              <span id="reelsExportPercentText" class="font-mono text-white">0%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-studio-800 overflow-hidden">
+              <div id="reelsExportProgressBar" class="h-full bg-indigo-500 transition-all duration-150" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Video Dışa Aktarma Butonları -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="btnExportReelsMp4" type="button" class="py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow-lg transition flex items-center justify-center gap-1.5">
+              <span>🎬</span>
+              <span>Sesli MP4 İndir</span>
+            </button>
+            <button id="btnExportReelsWebm" type="button" class="py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+              <span>📹</span>
+              <span>Sesli WebM İndir</span>
+            </button>
+          </div>
+          <button id="btnSaveReelsProject" type="button" class="w-full py-1.5 rounded-xl bg-studio-950 hover:bg-studio-850 border border-zinc-800 text-zinc-300 font-semibold text-[11px] transition">
+            💾 Reels Projesini Kaydet (IndexedDB)
+          </button>
+        </div>
+
+        <!-- Sağ: Kompakt 9:16 Dikey Reels Canlı Oynatıcı (5 Sütun) -->
+        <div class="xl:col-span-5 studio-grid-bg border border-zinc-800 rounded-2xl p-3.5 flex flex-col items-center justify-center">
+          <div class="w-full max-w-[245px] flex items-center justify-between text-[10px] text-zinc-400 mb-1.5">
+            <span class="font-bold text-white">9:16 Reels Önizleme</span>
+            <span id="reelsTimecodeLabel" class="font-mono text-indigo-400 font-bold">00:00 / 00:12</span>
+          </div>
+
+          <div class="w-full max-w-[240px] aspect-[9/16] rounded-2xl overflow-hidden bg-black shadow-2xl border border-zinc-700/80 relative">
+            <canvas id="reelsCanvas" width="720" height="1280" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Oynatıcı Kontrolleri -->
+          <div class="w-full max-w-[245px] mt-2.5 flex items-center gap-1.5">
+            <button id="btnReelsPlayPause" type="button" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+              <span id="reelsPlayIcon">🔊</span>
+              <span id="reelsPlayText">Sesli Oynat</span>
+            </button>
+            <button id="btnReelsRestart" type="button" class="px-2.5 py-2 rounded-xl bg-studio-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs font-bold transition" title="Başa Sar">
+              ⏮
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- MODAL 1: YEREL PROJELER (INDEXEDDB) -->
+  <div id="projectsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="bg-studio-900 border border-zinc-800 rounded-2xl max-w-2xl w-full p-5 shadow-2xl flex flex-col gap-4 max-h-[85vh]">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Yerel Kayıtlı Projeler (IndexedDB)</h3>
+          <p class="text-xs text-zinc-400">Tarayıcınızda saklanan Post ve Reels projeleriniz</p>
+        </div>
+        <button id="btnCloseProjectsModal" type="button" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnExportAllProjectsJson" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">
+          ⬇ Tüm Projeleri JSON Dışa Aktar
+        </button>
+        <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-bold">
+          ⬆ Proje JSON İçe Aktar
+          <input id="importProjectsJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+
+      <div id="savedProjectsList" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: İSTEĞE BAĞLI GEMINI AI AYARLARI -->
+  <div id="aiSettingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="bg-studio-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl flex flex-col gap-3.5">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+        <h3 class="text-base font-extrabold text-white">✨ Gemini AI Özetleme Ayarı</h3>
+        <button id="btnCloseAiModal" type="button" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold">✕</button>
+      </div>
+      <p class="text-xs text-zinc-300 leading-relaxed">
+        Güvenlik gereği GitHub deposunda hiçbir API anahtarı saklanmaz. İsteğe bağlı olarak kendi Google Gemini API anahtarınızı yalnızca tarayıcınızın yerel belleğine (<code class="text-indigo-400">localStorage</code>) kaydedebilirsiniz. Anahtar girilmezse yerleşik <strong>Türkçe Çıkarımsal Özet Motoru</strong> otomatik çalışır.
+      </p>
+      <div>
+        <label class="block text-[11px] font-bold text-zinc-400 mb-1">Gemini API Anahtarı (İsteğe Bağlı)</label>
+        <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl bg-studio-950 border border-zinc-800 text-xs text-white focus:outline-none focus:border-indigo-500" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btnClearGeminiKey" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-300 text-xs font-bold">Temizle</button>
+        <button id="btnSaveGeminiKey" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">Tarayıcıya Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BİLDİRİM TOAST KONTEYNERİ -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ANA UYGULAMA MODÜLÜ -->
+  <script type="module">
+    /**
+     * 0. YARDIMCI BİLDİRİM & DOSYA İNDİRME SINIFI
+     */
+    class StudioUI {
+      static toast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        const styles = {
+          success: 'bg-studio-900 border-emerald-500/60 text-white',
+          error: 'bg-rose-950 border-rose-500/60 text-rose-100',
+          info: 'bg-studio-900 border-zinc-700 text-zinc-100'
+        };
+        const icons = { success: '✅', error: '⚠️', info: '⚡' };
+        el.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all ${styles[type] || styles.info}`;
+        el.innerHTML = `<span>${icons[type] || '⚡'}</span><span>${this.escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 250);
+        }, 3400);
+      }
+
+      static downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+
+      static escapeHtml(str = '') {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      static decodeHtmlEntities(html = '') {
+        const txt = document.createElement('textarea');
+        txt.innerHTML = html;
+        return txt.value;
+      }
+
+      static stripHtml(html = '') {
+        const div = document.createElement('div');
+        div.innerHTML = html;
+        return (div.textContent || div.innerText || '').replace(/\s+/g, ' ').trim();
+      }
+    }
+
+    if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        const radius = typeof r === 'number' ? r : (Array.isArray(r) ? r[0] : 0);
+        this.beginPath();
+        this.moveTo(x + radius, y);
+        this.arcTo(x + w, y, x + w, y + h, radius);
+        this.arcTo(x + w, y + h, x, y + h, radius);
+        this.arcTo(x, y + h, x, y, radius);
+        this.arcTo(x, y, x + w, y, radius);
+        this.closePath();
+        return this;
+      };
+    }
+
+    /**
+     * 1. 24 PROFESYONEL POST ŞABLONU TANIMLARI
+     */
+    const POST_TEMPLATES = [
+      { id: 'editorial', cat: 'editorial', name: 'Modern Editoryal', desc: 'Tam ekran görsel & koyu alt kart', accent: '#6366F1', layout: 'overlay' },
+      { id: 'review', cat: 'review', name: 'İnceleme & Puan', desc: 'Sağ üst puan rozetli kapak', accent: '#10B981', layout: 'overlay', metric: 'score' },
+      { id: 'breaking', cat: 'news', name: 'Son Dakika Flaş', desc: 'Yüksek kontrastlı acil haber', accent: '#EF4444', layout: 'overlay', badgePrefix: 'SON DAKİKA • ' },
+      { id: 'carousel', cat: 'editorial', name: '4 Slayt Carousel', desc: 'Otomatik çoklu slayt serisi', accent: '#38BDF8', layout: 'overlay' },
+      { id: 'magazine', cat: 'editorial', name: 'Dergi Kapağı', desc: 'Çerçeveli editoryal kapak düzeni', accent: '#A855F7', layout: 'framed' },
+      { id: 'split_top', cat: 'editorial', name: 'Üst Görsel / Alt Kart', desc: 'Görsel ve metin ayrı blokta', accent: '#6366F1', layout: 'split_top' },
+      { id: 'split_side', cat: 'editorial', name: 'Dergi Yayını (Yan)', desc: 'Sol görsel sağ editoryal kolon', accent: '#F43F5E', layout: 'split_side' },
+      { id: 'cinema21', cat: 'showcase', name: 'Sinematik 21:9', desc: 'Geniş ekran film şeridi kadrajı', accent: '#F59E0B', layout: 'cinema' },
+      { id: 'glass_card', cat: 'showcase', name: 'Cam Efektli Kart', desc: 'Yarı saydam modern bilgi kartı', accent: '#22D3EE', layout: 'overlay', glass: true },
+      { id: 'dual_metric', cat: 'review', name: 'Çift Metrik Puan', desc: 'Editör ve oyuncu puanı bir arada', accent: '#10B981', layout: 'framed', metric: 'dual' },
+      { id: 'release_date', cat: 'news', name: 'Çıkış Takvimi', desc: 'Platform ve tarih vurgulu bülten', accent: '#8B5CF6', layout: 'split_top', badgePrefix: 'ÇIKIŞ TARİHİ • ' },
+      { id: 'store_deal', cat: 'showcase', name: 'Mağaza İndirimi', desc: 'Yüzde indirim rozetli fırsat', accent: '#F59E0B', layout: 'overlay', metric: 'discount' },
+      { id: 'esports_hud', cat: 'news', name: 'E-Spor HUD', desc: 'Turnuva ve maç yayın çerçevesi', accent: '#06B6D4', layout: 'hud' },
+      { id: 'patch_notes', cat: 'news', name: 'Yama Notları', desc: 'Sürüm güncellemesi ve değişiklikler', accent: '#EC4899', layout: 'framed', badgePrefix: 'GÜNCELLEME • ' },
+      { id: 'first_look', cat: 'review', name: 'Fragman & İlk Bakış', desc: 'Ön inceleme ve analiz kartı', accent: '#F97316', layout: 'cinema', badgePrefix: 'İLK BAKIŞ • ' },
+      { id: 'dev_quote', cat: 'editorial', name: 'Geliştirici Alıntısı', desc: 'Stüdyo açıklaması vurgulu düzen', accent: '#14B8A6', layout: 'framed', quote: true },
+      { id: 'top_list', cat: 'review', name: 'Öne Çıkanlar Listesi', desc: 'Numaralı editoryal vitrin kartı', accent: '#EAB308', layout: 'split_top', metric: 'rank' },
+      { id: 'tech_fps', cat: 'review', name: 'FPS & Donanım Testi', desc: 'Performans ve grafik analizi', accent: '#3B82F6', layout: 'hud', metric: 'fps' },
+      { id: 'oled_black', cat: 'showcase', name: 'Saf Siyah OLED', desc: 'Ultra minimal yüksek kontrast', accent: '#E4E4E7', layout: 'oled' },
+      { id: 'indigo_neon', cat: 'showcase', name: 'İndigo Siberpunk', desc: 'Gece mavisi & mor vurgu', accent: '#818CF8', layout: 'overlay' },
+      { id: 'goty_gold', cat: 'review', name: 'Yılın Oyunu Altın', desc: 'Prestij ödül çerçeveli kapak', accent: '#FBBF24', layout: 'framed', metric: 'goty' },
+      { id: 'handheld', cat: 'showcase', name: 'El Konsolu Vitrini', desc: 'Steam Deck & Switch uyumluluk', accent: '#34D399', layout: 'split_top', badgePrefix: 'TAŞINABİLİR • ' },
+      { id: 'retro_archive', cat: 'editorial', name: 'Retro Arşiv', desc: 'Klasik oyun kültürü özel sayısı', accent: '#FB7185', layout: 'oled', badgePrefix: 'KLASİK • ' },
+      { id: 'tldr_quick', cat: 'news', name: 'Hızlı Özet (TL;DR)', desc: '60 saniyede günün özeti kartı', accent: '#60A5FA', layout: 'split_top', badgePrefix: 'ÖZET • ' }
+    ];
+
+    /**
+     * 2. 12 REELS VİDEO TASARIM TEMASI TANIMLARI
+     */
+    const REELS_THEMES = [
+      { id: 'framed', name: '🖼️ Çerçeveli & Blur', desc: 'Kırpmasız görsel + bulanık zemin', accent: '#6366F1' },
+      { id: 'splitcard', name: '🃏 Üst Görsel / Alt Kart', desc: 'Görsel ve metin ayrı blokta', accent: '#10B981' },
+      { id: 'kenburns', name: '🎥 Sinematik Zoom', desc: 'Tam ekran akıcı yakınlaştırma', accent: '#38BDF8' },
+      { id: 'ticker', name: '📡 Flaş Haber Yayını', desc: 'Canlı bülten üst rozeti', accent: '#EF4444' },
+      { id: 'cyberhud', name: '🎮 E-Spor Vizör HUD', desc: 'Köşe nişangah ve teknik çerçeve', accent: '#06B6D4' },
+      { id: 'spotlight', name: '✨ Editoryal Spotlight', desc: 'Yumuşak stüdyo ışık halesi', accent: '#A855F7' },
+      { id: 'cinema_bars', name: '🎞️ Sinema Şeridi', desc: 'Geniş ekran kadraj + alt kart', accent: '#F59E0B' },
+      { id: 'oled_clean', name: '🖤 Saf Siyah OLED', desc: 'Minimal çerçevesiz modern tipografi', accent: '#E4E4E7' },
+      { id: 'review_reels', name: '⭐ İnceleme Vitrini', desc: 'Puan vurgulu dikey inceleme', accent: '#10B981' },
+      { id: 'emerald_pulse', name: '🌿 Zümrüt Akış', desc: 'Canlı yeşil editoryal vurgu', accent: '#34D399' },
+      { id: 'crimson_alert', name: '🚨 Kırmızı Bülten', desc: 'Acil gelişme ve duyuru teması', accent: '#F43F5E' },
+      { id: 'magazine_reel', name: '📰 Dergi Kapağı Reels', desc: 'İnce beyaz çerçeveli kapak akışı', accent: '#818CF8' }
+    ];
+
+    /**
+     * 3. CORS-GÜVENLİ GÖRSEL KÖPRÜSÜ & SADE EDİTORYAL SANAT ÜRETİCİSİ
+     */
+    class CorsSafeImageLoader {
+      constructor() {
+        this.cache = new Map();
+      }
+
+      createFallbackArtwork(title = 'GET4GAMES', category = 'OYUN HABERİ', variant = 0) {
+        const key = `fallback:${title}:${category}:${variant}`;
+        if (this.cache.has(key)) return this.cache.get(key);
+
+        const c = document.createElement('canvas');
+        c.width = 1280;
+        c.height = 720;
+        const ctx = c.getContext('2d');
+
+        const palettes = [
+          ['#09090B', '#1E1B4B', '#4F46E5', '#38BDF8'],
+          ['#09090B', '#064E3B', '#10B981', '#6366F1'],
+          ['#09090B', '#3B0764', '#9333EA', '#F43F5E']
+        ];
+        const pal = palettes[variant % palettes.length];
+
+        const bg = ctx.createLinearGradient(0, 0, c.width, c.height);
+        bg.addColorStop(0, pal[0]);
+        bg.addColorStop(0.55, pal[1]);
+        bg.addColorStop(1, '#09090B');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        const glow = ctx.createRadialGradient(640, 320, 40, 640, 320, 460);
+        glow.addColorStop(0, pal[2] + '55');
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= c.width; x += 64) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, c.height);
+          ctx.stroke();
+        }
+        for (let y = 0; y <= c.height; y += 64) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(c.width, y);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.beginPath();
+        ctx.roundRect(510, 250, 260, 34, 17);
+        ctx.fill();
+        ctx.fillStyle = '#A5B4FC';
+        ctx.font = '700 15px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(category || 'GET4GAMES').toUpperCase(), 640, 272);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 50px "Plus Jakarta Sans", Inter, sans-serif';
+        ctx.fillText('GET4GAMES', 640, 342);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.font = '500 20px Inter, sans-serif';
+        ctx.fillText(String(title).slice(0, 52), 640, 386);
+
+        const dataUrl = c.toDataURL('image/png');
+        this.cache.set(key, dataUrl);
+        return dataUrl;
+      }
+
+      async loadHtmlImage(src, fallbackMeta = {}) {
+        if (!src) {
+          src = this.createFallbackArtwork(fallbackMeta.title, fallbackMeta.category, fallbackMeta.variant || 0);
+        }
+        if (this.cache.has(`img:${src}`)) {
+          return this.cache.get(`img:${src}`);
+        }
+
+        const tryLoad = (url, useCors = true) => new Promise((resolve, reject) => {
+          const img = new Image();
+          if (useCors) img.crossOrigin = 'anonymous';
+          const timer = setTimeout(() => reject(new Error('timeout')), 4500);
+          img.onload = () => {
+            clearTimeout(timer);
+            resolve(img);
+          };
+          img.onerror = () => {
+            clearTimeout(timer);
+            reject(new Error('load error'));
+          };
+          img.src = url;
+        });
+
+        try {
+          if (src.startsWith('data:') || src.startsWith('blob:')) {
+            const img = await tryLoad(src, false);
+            this.cache.set(`img:${src}`, img);
+            return img;
+          }
+
+          try {
+            const img = await tryLoad(src, true);
+            this.cache.set(`img:${src}`, img);
+            return img;
+          } catch {}
+
+          const proxyUrls = [
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(src)}`,
+            `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(src)}`
+          ];
+          for (const pUrl of proxyUrls) {
+            try {
+              const res = await fetch(pUrl);
+              if (!res.ok) continue;
+              const blob = await res.blob();
+              if (!blob.type.startsWith('image/')) continue;
+              const objUrl = URL.createObjectURL(blob);
+              const img = await tryLoad(objUrl, false);
+              this.cache.set(`img:${src}`, img);
+              return img;
+            } catch {}
+          }
+        } catch {}
+
+        const fbData = this.createFallbackArtwork(fallbackMeta.title, fallbackMeta.category, fallbackMeta.variant || 0);
+        const fbImg = await tryLoad(fbData, false);
+        this.cache.set(`img:${src}`, fbImg);
+        return fbImg;
+      }
+    }
+
+    /**
+     * 4. GEMINI AI & TÜRKÇE ÇIKARIMSAL ÖZET MOTORU (YALNIZCA BAŞLIK & ÖZET)
+     */
+    class GeminiStudioAI {
+      getApiKey() {
+        try {
+          return localStorage.getItem('g4g_gemini_api_key') || '';
+        } catch {
+          return '';
+        }
+      }
+
+      setApiKey(key) {
+        try {
+          if (key) localStorage.setItem('g4g_gemini_api_key', key.trim());
+          else localStorage.removeItem('g4g_gemini_api_key');
+        } catch {}
+      }
+
+      extractiveSummarize(article) {
+        const title = article.title || '';
+        const fullText = article.fullText || article.excerpt || '';
+        const cleanSentences = fullText
+          .replace(/\s+/g, ' ')
+          .split(/(?<=[.!?])\s+/)
+          .map((s) => s.trim())
+          .filter((s) => s.length >= 28 && s.length <= 240);
+
+        const titleWords = title
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}\s]/gu, '')
+          .split(/\s+/)
+          .filter((w) => w.length > 3);
+
+        const scored = cleanSentences.map((sentence, idx) => {
+          const lower = sentence.toLowerCase();
+          let score = idx === 0 ? 3 : 0;
+          for (const w of titleWords) {
+            if (lower.includes(w)) score += 2;
+          }
+          if (/\d{4}|türkçe|çıkış|güncelleme|oyun|fragman|yeni|ücretsiz|pc|ps5|xbox/i.test(lower)) {
+            score += 1.5;
+          }
+          return { sentence, score, idx };
+        });
+
+        scored.sort((a, b) => b.score - a.score);
+        const picked = scored.slice(0, 2).sort((a, b) => a.idx - b.idx).map((x) => x.sentence);
+        const summary = picked.length > 0
+          ? picked.join(' ')
+          : (fullText.slice(0, 210).trim() + (fullText.length > 210 ? '...' : ''));
+
+        const scene3Text = scored[2]?.sentence || `Detayların tamamı ve incelemeler şimdi Get4Games.com'da yayında!`;
+        const tagCat = (article.category || 'OyunHaberleri').replace(/\s+/g, '');
+
+        return {
+          headline: title,
+          summary,
+          caption: `🎮 ${title}\n\n${summary}\n\n🔗 Tüm detaylar Get4Games.com'da!\n#Get4Games #${tagCat} #OyunHaberleri #Gaming`,
+          scenes: [
+            { title: title, subtitle: summary },
+            { title: `${article.category || 'ÖNE ÇIKAN DETAY'}`, subtitle: summary },
+            { title: 'GET4GAMES.COM', subtitle: scene3Text }
+          ]
+        };
+      }
+
+      async generateEditorialPackage(article) {
+        const fallback = this.extractiveSummarize(article);
+        const apiKey = this.getApiKey();
+        if (!apiKey) {
+          return { ...fallback, source: 'extractive' };
+        }
+
+        try {
+          const prompt = `Sen Get4Games.com oyun medyası kıdemli editörüsün. Aşağıdaki oyun haberini analiz et ve YALNIZCA geçerli JSON döndür.
+Kurallar:
+- "headline": Sosyal medya kapak görseline sığacak vurucu Türkçe manşet (maksimum 68 karakter).
+- "summary": Haberin tamamını kapsayan, yarım kalmayan 2 tam cümlelik gerçek Türkçe haber özeti (maksimum 210 karakter).
+- "caption": Instagram/Reels paylaşım açıklaması ve ilgili Türkçe oyun hashtag'leri.
+- "scenes": 3 adet kısa sahne metni dizisi [{ "title": "...", "subtitle": "..." }].
+
+Haber Başlığı: ${article.title}
+Kategori: ${article.category}
+Haber Metni: ${(article.fullText || article.excerpt || '').slice(0, 3500)}`;
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.4
+              }
+            })
+          });
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const parsed = JSON.parse(rawText);
+
+          if (parsed?.headline && parsed?.summary) {
+            return {
+              headline: String(parsed.headline).trim(),
+              summary: String(parsed.summary).trim(),
+              caption: String(parsed.caption || fallback.caption).trim(),
+              scenes: Array.isArray(parsed.scenes) && parsed.scenes.length >= 3 ? parsed.scenes.slice(0, 3) : fallback.scenes,
+              source: 'gemini'
+            };
+          }
+        } catch (err) {
+          console.warn('Gemini AI yedek özetleyiciye geçti:', err);
+        }
+
+        return { ...fallback, source: 'extractive' };
+      }
+    }
+
+    /**
+     * 5. GET4GAMES OTOMATİK HABER AKIŞI & RSS/JSON PARSER
+     */
+    class Get4GamesAutoFeed {
+      constructor() {
+        this.apiUrl = 'https://get4games.com/wp-json/wp/v2/posts?_embed&per_page=12';
+        this.rssUrl = 'https://get4games.com/feed/';
+        this.articles = this.getSampleArticles();
+      }
+
+      getSampleArticles() {
+        return [
+          {
+            id: 'g4g-101',
+            title: 'GTA 6 Yeni Oynanış Detayları ve Vice City Harita Ölçeği Ortaya Çıktı',
+            category: 'SON DAKİKA',
+            date: 'Bugün',
+            link: 'https://get4games.com',
+            excerpt: 'Rockstar Games cephesinden sızan teknik raporlar, dinamik hava olayları ve yapay zeka trafik yoğunluğunun yeni nesil konsollarda sınırları zorlayacağını gösteriyor.',
+            fullText: 'Rockstar Games cephesinden paylaşılan yeni geliştirici notları, Vice City haritasının önceki yapımlara kıyasla iki kat daha fazla iç mekan etkileşimi sunacağını doğruladı. Oyuncular şehir genelindeki dinamik hava değişimlerini ve gelişmiş yapay zeka tepkilerini doğrudan deneyimleyebilecek.',
+            images: []
+          },
+          {
+            id: 'g4g-102',
+            title: 'The Witcher 4 Unreal Engine 5 Teknik Demosuyla Görsel Şölen Sundu',
+            category: 'İNCELEME',
+            date: 'Bugün',
+            link: 'https://get4games.com',
+            excerpt: 'CD Projekt Red, Ciri odaklı yeni destanın Nanite ve Lumen teknolojileriyle güçlendirilen kuzey krallıkları atmosferini ilk kez sergiledi.',
+            fullText: 'CD Projekt Red tarafından yayınlanan yeni teknik sunum, Ciri merkezli yeni üçlemenin açık dünya tasarımında ışıklandırma ve bitki örtüsü yoğunluğunu üst seviyeye taşıdığını gösteriyor. Stüdyo, hikaye odaklı yan görevlerin ana senaryoyu doğrudan şekillendireceğini vurguladı.',
+            images: []
+          },
+          {
+            id: 'g4g-103',
+            title: 'Steam Hafta Sonu İndirimlerinde Dev RPG Yapımları Yüzde 80 Düştü',
+            category: 'FIRSAT',
+            date: 'Dün',
+            link: 'https://get4games.com',
+            excerpt: 'Baldur’s Gate 3, Cyberpunk 2077 ve Elden Ring başta olmak üzere yılın en çok oynanan rol yapma oyunları özel kampanya listesine girdi.',
+            fullText: 'Steam üzerinde başlayan büyük hafta sonu kampanyası kapsamında ödüllü rol yapma ve aksiyon yapımlarında yüzde 80’e varan indirimler oyuncularla buluştu. Kampanya Pazartesi akşamına kadar tüm bölgelerde geçerli olacak.',
+            images: []
+          },
+          {
+            id: 'g4g-104',
+            title: 'Valorant Yeni Ajan ve Harita Rotasyonu Güncellemesi Yayında',
+            category: 'E-SPOR',
+            date: 'Dün',
+            link: 'https://get4games.com',
+            excerpt: 'Riot Games rekabetçi sezon yamasıyla birlikte kontrol uzmanı ajan yeteneklerini dengeledi ve dereceli harita havuzunu yeniledi.',
+            fullText: 'Riot Games tarafından yayınlanan yeni sezon güncellemesi, rekabetçi maçlarda takım koordinasyonunu artıran yetenek dengelemeleri getiriyor. Yeni kontrol uzmanı ajan ise turnuva kurallarına önümüzdeki hafta dahil edilecek.',
+            images: []
+          }
+        ];
+      }
+
+      extractImagesFromHtml(html = '') {
+        const urls = new Set();
+        const div = document.createElement('div');
+        div.innerHTML = html;
+        div.querySelectorAll('img').forEach((img) => {
+          const src = img.getAttribute('data-src') || img.getAttribute('src');
+          if (src && src.startsWith('http') && !src.includes('avatar') && !src.includes('emoji')) {
+            urls.add(src);
+          }
+        });
+        return Array.from(urls);
+      }
+
+      normalizeWpPosts(posts) {
+        if (!Array.isArray(posts)) return [];
+        return posts.map((p, index) => {
+          const title = StudioUI.decodeHtmlEntities(StudioUI.stripHtml(p?.title?.rendered || p?.title || `Get4Games Haberi #${index + 1}`));
+          const contentHtml = p?.content?.rendered || '';
+          const excerptHtml = p?.excerpt?.rendered || '';
+          const fullText = StudioUI.stripHtml(contentHtml || excerptHtml);
+          const excerpt = StudioUI.stripHtml(excerptHtml || contentHtml).slice(0, 240);
+
+          let category = 'OYUN HABERİ';
+          const terms = p?._embedded?.['wp:term'];
+          if (Array.isArray(terms) && Array.isArray(terms[0]) && terms[0][0]?.name) {
+            category = StudioUI.decodeHtmlEntities(terms[0][0].name).toUpperCase();
+          }
+
+          const images = [];
+          const featured = p?._embedded?.['wp:featuredmedia']?.[0]?.source_url || p?.jetpack_featured_media_url;
+          if (featured && featured.startsWith('http')) {
+            images.push(featured);
+          }
+          for (const inImg of this.extractImagesFromHtml(contentHtml)) {
+            if (!images.includes(inImg)) images.push(inImg);
+          }
+
+          return {
+            id: String(p?.id || `wp-${index}`),
+            title,
+            category,
+            date: p?.date ? new Date(p.date).toLocaleDateString('tr-TR') : 'Güncel',
+            link: p?.link || 'https://get4games.com',
+            excerpt,
+            fullText,
+            images
+          };
+        }).filter((a) => a.title.length > 2);
+      }
+
+      parseRssXml(xmlText) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, 'text/xml');
+        const items = Array.from(doc.querySelectorAll('item'));
+        return items.slice(0, 12).map((item, idx) => {
+          const title = StudioUI.decodeHtmlEntities(item.querySelector('title')?.textContent?.trim() || `Haber #${idx + 1}`);
+          const link = item.querySelector('link')?.textContent?.trim() || 'https://get4games.com';
+          const category = (item.querySelector('category')?.textContent?.trim() || 'OYUN HABERİ').toUpperCase();
+          const descHtml = item.querySelector('description')?.textContent || '';
+          const encodedHtml = item.getElementsByTagNameNS('*', 'encoded')[0]?.textContent || descHtml;
+          const fullText = StudioUI.stripHtml(encodedHtml);
+          const excerpt = StudioUI.stripHtml(descHtml).slice(0, 220);
+
+          const images = [];
+          const media = item.getElementsByTagNameNS('*', 'content')[0]?.getAttribute('url') ||
+                        item.querySelector('enclosure')?.getAttribute('url');
+          if (media && media.startsWith('http')) images.push(media);
+          for (const inImg of this.extractImagesFromHtml(encodedHtml)) {
+            if (!images.includes(inImg)) images.push(inImg);
+          }
+
+          return {
+            id: `rss-${idx}-${Date.now()}`,
+            title,
+            category,
+            date: 'RSS Akışı',
+            link,
+            excerpt,
+            fullText,
+            images
+          };
+        });
+      }
+
+      async fetchLivePosts() {
+        const jsonEndpoints = [
+          { url: this.apiUrl, wrapped: false },
+          { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(this.apiUrl)}`, wrapped: false },
+          { url: `https://api.allorigins.win/get?url=${encodeURIComponent(this.apiUrl)}`, wrapped: true },
+          { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(this.apiUrl)}`, wrapped: false }
+        ];
+
+        for (const ep of jsonEndpoints) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          try {
+            const res = await fetch(ep.url, { signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+            const raw = await res.json();
+            const json = ep.wrapped && raw?.contents ? JSON.parse(raw.contents) : raw;
+            const normalized = this.normalizeWpPosts(json);
+            if (normalized.length > 0) {
+              this.articles = normalized;
+              return { ok: true, articles: this.articles, source: 'WP REST API' };
+            }
+          } catch {
+            clearTimeout(timer);
+          }
+        }
+
+        try {
+          const rssProxy = `https://api.allorigins.win/raw?url=${encodeURIComponent(this.rssUrl)}`;
+          const res = await fetch(rssProxy);
+          if (res.ok) {
+            const xml = await res.text();
+            const parsed = this.parseRssXml(xml);
+            if (parsed.length > 0) {
+              this.articles = parsed;
+              return { ok: true, articles: this.articles, source: 'RSS Feed' };
+            }
+          }
+        } catch {}
+
+        this.articles = this.getSampleArticles();
+        return {
+          ok: false,
+          articles: this.articles,
+          reason: 'Tarayıcı CORS politikası nedeniyle get4games.com canlı bağlantısına erişilemedi. Hazır Get4Games haberleri yüklendi; dilerseniz RSS XML veya WP JSON dosyası içe aktarabilirsiniz.'
+        };
+      }
+    }
+
+    /**
+     * 6. POST & OTO-CAROUSEL STÜDYOSU MOTORU (24 PROFESYONEL ŞABLON + KOMPAKT ÖNİZLEME)
+     */
+    class PostStudioEngine {
+      constructor(canvasId, imageLoader) {
+        this.canvasEl = document.getElementById(canvasId);
+        this.imageLoader = imageLoader;
+        this.aspect = '4:5';
+        this.template = 'editorial';
+        this.slideIndex = 0;
+        this.score = '9.4';
+        this.isAnimating = false;
+        this.animRaf = null;
+        this.bgImageObj = null;
+        this.currentData = {
+          title: 'Get4Games Creator Studio',
+          summary: 'Haber seçildiğinde gerçek özet ve görseller otomatik yerleşir.',
+          category: 'OYUN HABERİ',
+          imageUrl: '',
+          allImages: []
+        };
+
+        this.dimensions = {
+          '1:1': { w: 1080, h: 1080 },
+          '4:5': { w: 1080, h: 1350 },
+          '9:16': { w: 1080, h: 1920 }
+        };
+
+        this.fc = typeof window.fabric !== 'undefined'
+          ? new fabric.Canvas(canvasId, {
+              width: 1080,
+              height: 1350,
+              backgroundColor: '#09090B',
+              preserveObjectStacking: true
+            })
+          : null;
+
+        this.setupResizeObserver();
+      }
+
+      setupResizeObserver() {
+        const wrapper = document.getElementById('postStageWrapper');
+        if (!wrapper || typeof ResizeObserver === 'undefined') return;
+        const ro = new ResizeObserver(() => this.fitCanvasToStage());
+        ro.observe(wrapper);
+      }
+
+      fitCanvasToStage() {
+        if (!this.fc) return;
+        const wrapper = document.getElementById('postStageWrapper');
+        if (!wrapper) return;
+        const dim = this.dimensions[this.aspect] || this.dimensions['4:5'];
+        const availW = Math.min(Math.max(220, wrapper.clientWidth - 16), 370);
+        const maxH = window.innerWidth < 640 ? 320 : 390;
+        const scale = Math.min(availW / dim.w, maxH / dim.h, 0.36);
+
+        this.fc.setDimensions({ width: Math.round(dim.w * scale), height: Math.round(dim.h * scale) }, { cssOnly: true });
+        const badge = document.getElementById('postCanvasDimensionBadge');
+        if (badge) badge.textContent = `${dim.w} × ${dim.h} px`;
+      }
+
+      getSlideContent() {
+        const { title, summary, category, imageUrl, allImages } = this.currentData;
+        const sentences = summary.split(/(?<=[.!?])\s+/).filter(Boolean);
+        const imgForSlide = (idx) => (allImages && allImages[idx % Math.max(1, allImages.length)]) || imageUrl;
+
+        if (this.template !== 'carousel') {
+          return { badge: category, headline: title, body: summary, img: imageUrl };
+        }
+
+        const slides = [
+          { badge: `${category} • 1/4`, headline: title, body: sentences[0] || summary, img: imgForSlide(0) },
+          { badge: 'ÖNE ÇIKAN ÖZET • 2/4', headline: 'Neler Değişiyor?', body: summary, img: imgForSlide(1) },
+          { badge: 'DETAY ANALİZİ • 3/4', headline: 'Oyuncuları Neler Bekliyor?', body: sentences[1] || sentences[0] || summary, img: imgForSlide(2) },
+          { badge: 'GET4GAMES.COM • 4/4', headline: 'Tüm Detaylar Yayında!', body: 'Haberin tamamı, fragmanlar ve inceleme puanları için Get4Games.com adresini ziyaret edin.', img: imgForSlide(0) }
+        ];
+        return slides[this.slideIndex] || slides[0];
+      }
+
+      createCleanBrandBadge(x, y, accentColor = '#6366F1') {
+        if (!this.fc) return null;
+        const pill = new fabric.Rect({
+          left: 0,
+          top: 0,
+          width: 248,
+          height: 46,
+          rx: 12,
+          ry: 12,
+          fill: 'rgba(9, 9, 11, 0.88)',
+          stroke: 'rgba(255,255,255,0.16)',
+          strokeWidth: 1.5
+        });
+        const dot = new fabric.Rect({
+          left: 14,
+          top: 14,
+          width: 18,
+          height: 18,
+          rx: 5,
+          ry: 5,
+          fill: accentColor
+        });
+        const label = new fabric.Text('GET4GAMES.COM', {
+          left: 42,
+          top: 13,
+          fontSize: 18,
+          fontFamily: 'Plus Jakarta Sans, Inter, sans-serif',
+          fontWeight: '800',
+          fill: '#FFFFFF'
+        });
+        return new fabric.Group([pill, dot, label], {
+          left: x,
+          top: y,
+          selectable: true
+        });
+      }
+
+      async render(dataPatch = null) {
+        if (dataPatch) {
+          this.currentData = { ...this.currentData, ...dataPatch };
+        }
+        if (!this.fc) return;
+
+        const dim = this.dimensions[this.aspect] || this.dimensions['4:5'];
+        this.fc.setWidth(dim.w);
+        this.fc.setHeight(dim.h);
+        this.fc.clear();
+        this.fc.setBackgroundColor('#09090B', () => {});
+
+        const cfg = POST_TEMPLATES.find((t) => t.id === this.template) || POST_TEMPLATES[0];
+        const accent = cfg.accent || '#6366F1';
+        const slide = this.getSlideContent();
+
+        const htmlImg = await this.imageLoader.loadHtmlImage(slide.img, {
+          title: slide.headline,
+          category: slide.badge,
+          variant: this.slideIndex
+        });
+
+        const fImg = new fabric.Image(htmlImg, {
+          originX: 'center',
+          originY: 'center',
+          selectable: true
+        });
+
+        // 1. Yerleşim Tipine Göre Görsel Kadrajlama
+        if (cfg.layout === 'framed') {
+          const boxW = dim.w - 110;
+          const boxH = Math.round(dim.h * 0.41);
+          const boxTop = 148;
+          const scale = Math.max(boxW / htmlImg.width, boxH / htmlImg.height);
+          fImg.set({
+            left: dim.w / 2,
+            top: boxTop + boxH / 2,
+            scaleX: scale,
+            scaleY: scale,
+            clipPath: new fabric.Rect({
+              left: dim.w / 2,
+              top: boxTop + boxH / 2,
+              width: boxW,
+              height: boxH,
+              rx: 22,
+              ry: 22,
+              originX: 'center',
+              originY: 'center',
+              absolutePositioned: true
+            })
+          });
+          this.fc.add(fImg);
+          this.fc.add(new fabric.Rect({
+            left: 55,
+            top: boxTop,
+            width: boxW,
+            height: boxH,
+            rx: 22,
+            ry: 22,
+            fill: 'transparent',
+            stroke: accent,
+            strokeWidth: 3,
+            selectable: false
+          }));
+        } else if (cfg.layout === 'split_top') {
+          const topH = Math.round(dim.h * 0.48);
+          const scale = Math.max(dim.w / htmlImg.width, topH / htmlImg.height);
+          fImg.set({
+            left: dim.w / 2,
+            top: topH / 2,
+            scaleX: scale,
+            scaleY: scale,
+            clipPath: new fabric.Rect({
+              left: dim.w / 2,
+              top: topH / 2,
+              width: dim.w,
+              height: topH,
+              originX: 'center',
+              originY: 'center',
+              absolutePositioned: true
+            })
+          });
+          this.fc.add(fImg);
+          this.fc.add(new fabric.Rect({
+            left: 0,
+            top: topH - 4,
+            width: dim.w,
+            height: 6,
+            fill: accent,
+            selectable: false
+          }));
+        } else if (cfg.layout === 'split_side') {
+          const imgW = Math.round(dim.w * 0.44);
+          const scale = Math.max(imgW / htmlImg.width, dim.h / htmlImg.height);
+          fImg.set({
+            left: imgW / 2,
+            top: dim.h / 2,
+            scaleX: scale,
+            scaleY: scale,
+            clipPath: new fabric.Rect({
+              left: imgW / 2,
+              top: dim.h / 2,
+              width: imgW,
+              height: dim.h,
+              originX: 'center',
+              originY: 'center',
+              absolutePositioned: true
+            })
+          });
+          this.fc.add(fImg);
+        } else if (cfg.layout === 'cinema') {
+          const cTop = 185;
+          const cH = Math.round(dim.h * 0.34);
+          const scale = Math.max(dim.w / htmlImg.width, cH / htmlImg.height);
+          fImg.set({
+            left: dim.w / 2,
+            top: cTop + cH / 2,
+            scaleX: scale,
+            scaleY: scale,
+            clipPath: new fabric.Rect({
+              left: dim.w / 2,
+              top: cTop + cH / 2,
+              width: dim.w,
+              height: cH,
+              originX: 'center',
+              originY: 'center',
+              absolutePositioned: true
+            })
+          });
+          this.fc.add(fImg);
+        } else {
+          // overlay, hud, oled
+          const coverScale = Math.max(dim.w / htmlImg.width, (dim.h * 0.76) / htmlImg.height);
+          fImg.set({
+            left: dim.w / 2,
+            top: dim.h * 0.38,
+            scaleX: coverScale,
+            scaleY: coverScale
+          });
+          this.fc.add(fImg);
+
+          const grad = new fabric.Gradient({
+            type: 'linear',
+            coords: { x1: 0, y1: 0, x2: 0, y2: dim.h },
+            colorStops: [
+              { offset: 0, color: 'rgba(9,9,11,0.48)' },
+              { offset: 0.42, color: 'rgba(9,9,11,0.12)' },
+              { offset: 0.65, color: 'rgba(9,9,11,0.92)' },
+              { offset: 1, color: '#09090B' }
+            ]
+          });
+          this.fc.add(new fabric.Rect({
+            left: 0,
+            top: 0,
+            width: dim.w,
+            height: dim.h,
+            fill: grad,
+            selectable: false,
+            evented: false
+          }));
+        }
+        this.bgImageObj = fImg;
+
+        // HUD Çerçevesi (hud düzenleri için)
+        if (cfg.layout === 'hud') {
+          this.fc.add(new fabric.Rect({
+            left: 34,
+            top: 34,
+            width: dim.w - 68,
+            height: dim.h - 68,
+            rx: 12,
+            ry: 12,
+            fill: 'transparent',
+            stroke: accent,
+            strokeWidth: 2,
+            strokeDashArray: [18, 10],
+            selectable: false
+          }));
+        }
+
+        // 2. Sol Üst Sade Marka Rozeti
+        const brandBadge = this.createCleanBrandBadge(55, 52, accent);
+        if (brandBadge) this.fc.add(brandBadge);
+
+        // 3. Sağ Üst Kategori veya Metrik Kartı
+        if (cfg.metric) {
+          const metricLabels = {
+            score: { val: this.score || '9.4', sub: 'EDİTÖR PUANI' },
+            dual: { val: `${this.score || '9.4'} / 10`, sub: 'GENEL SKOR' },
+            discount: { val: `%${this.score || '80'}`, sub: 'İNDİRİM' },
+            rank: { val: `#${this.score || '1'}`, sub: 'HAFTANIN OYUNU' },
+            fps: { val: `${this.score || '120'} FPS`, sub: '4K ULTRA TEST' },
+            goty: { val: 'GOTY', sub: 'ÖZEL SEÇKİ' }
+          };
+          const m = metricLabels[cfg.metric] || metricLabels.score;
+          const mW = 195;
+          const mBox = new fabric.Rect({
+            left: dim.w - mW - 55,
+            top: 48,
+            width: mW,
+            height: 102,
+            rx: 18,
+            ry: 18,
+            fill: '#111216',
+            stroke: accent,
+            strokeWidth: 2.5
+          });
+          const mVal = new fabric.Textbox(m.val, {
+            left: dim.w - mW - 55,
+            top: 60,
+            width: mW,
+            fontSize: m.val.length > 5 ? 34 : 44,
+            fontFamily: 'Plus Jakarta Sans, sans-serif',
+            fontWeight: '800',
+            fill: accent,
+            textAlign: 'center'
+          });
+          const mSub = new fabric.Text(m.sub, {
+            left: dim.w - mW / 2 - 55,
+            top: 118,
+            fontSize: 12,
+            fontWeight: '800',
+            fill: '#E4E4E7',
+            originX: 'center'
+          });
+          this.fc.add(mBox, mVal, mSub);
+        } else {
+          const labelTxt = `${cfg.badgePrefix || ''}${String(slide.badge || 'OYUN HABERİ').toUpperCase()}`;
+          const bW = Math.min(460, Math.max(210, labelTxt.length * 15 + 48));
+          const bBg = new fabric.Rect({
+            left: dim.w - bW - 55,
+            top: 52,
+            width: bW,
+            height: 46,
+            rx: 12,
+            ry: 12,
+            fill: accent
+          });
+          const bText = new fabric.Textbox(labelTxt, {
+            left: dim.w - bW - 55,
+            top: 64,
+            width: bW,
+            fontSize: 18,
+            fontWeight: '800',
+            fill: accent === '#E4E4E7' || accent === '#FBBF24' || accent === '#F59E0B' || accent === '#34D399' || accent === '#10B981' ? '#09090B' : '#FFFFFF',
+            textAlign: 'center'
+          });
+          this.fc.add(bBg, bText);
+        }
+
+        // 4. AUTO-FIT BAŞLIK & GERÇEK HABER ÖZETİ KARTI
+        const isSide = cfg.layout === 'split_side';
+        const cardLeft = isSide ? Math.round(dim.w * 0.44) + 28 : 55;
+        const cardW = isSide ? dim.w - cardLeft - 45 : dim.w - 110;
+        const pad = isSide ? 26 : 36;
+        const textW = cardW - pad * 2;
+
+        const displayTitle = cfg.quote ? `“${slide.headline}”` : (slide.headline || 'Başlık');
+        const hLen = displayTitle.length;
+        const headlineSize = isSide ? (hLen > 65 ? 32 : 38) : (hLen > 85 ? 38 : hLen > 60 ? 44 : 50);
+        const sLen = (slide.body || '').length;
+        const summarySize = isSide ? 21 : (sLen > 230 ? 22 : sLen > 160 ? 25 : 27);
+
+        const headlineBox = new fabric.Textbox(displayTitle, {
+          left: cardLeft + pad,
+          top: 0,
+          width: textW,
+          fontSize: headlineSize,
+          lineHeight: 1.15,
+          fontFamily: 'Plus Jakarta Sans, Inter, sans-serif',
+          fontWeight: '800',
+          fill: '#FFFFFF'
+        });
+
+        const summaryBox = new fabric.Textbox(slide.body || '', {
+          left: cardLeft + pad,
+          top: 0,
+          width: textW,
+          fontSize: summarySize,
+          lineHeight: 1.38,
+          fontFamily: 'Inter, sans-serif',
+          fontWeight: '500',
+          fill: '#D4D4D8'
+        });
+
+        const hHeight = headlineBox.calcTextHeight();
+        const sHeight = summaryBox.calcTextHeight();
+        const footerH = 40;
+        const cardH = isSide
+          ? dim.h - 200
+          : Math.min(dim.h * 0.56, pad + hHeight + 20 + sHeight + 22 + footerH + 18);
+        const cardTop = isSide ? 145 : (dim.h - cardH - 48);
+
+        const cardFill = cfg.glass
+          ? 'rgba(24, 24, 27, 0.78)'
+          : cfg.layout === 'oled'
+            ? '#09090B'
+            : 'rgba(17, 18, 22, 0.96)';
+
+        const cardBg = new fabric.Rect({
+          left: cardLeft,
+          top: cardTop,
+          width: cardW,
+          height: cardH,
+          rx: 24,
+          ry: 24,
+          fill: cardFill,
+          stroke: cfg.layout === 'oled' ? 'rgba(255,255,255,0.16)' : accent,
+          strokeWidth: 2,
+          selectable: false
+        });
+
+        const topBar = new fabric.Rect({
+          left: cardLeft + pad,
+          top: cardTop + 20,
+          width: 72,
+          height: 5,
+          rx: 3,
+          ry: 3,
+          fill: accent,
+          selectable: false
+        });
+
+        headlineBox.set({ top: cardTop + 38 });
+        summaryBox.set({ top: cardTop + 38 + hHeight + 18 });
+
+        const divider = new fabric.Rect({
+          left: cardLeft + pad,
+          top: cardTop + cardH - 50,
+          width: textW,
+          height: 1,
+          fill: 'rgba(255,255,255,0.1)',
+          selectable: false
+        });
+
+        const footerText = new fabric.Text('GET4GAMES.COM • OYUN HABERLERİ & İNCELEME', {
+          left: cardLeft + pad,
+          top: cardTop + cardH - 34,
+          fontSize: 15,
+          fontWeight: '700',
+          fill: '#A1A1AA',
+          selectable: false
+        });
+
+        this.fc.add(cardBg, topBar, headlineBox, summaryBox, divider, footerText);
+        this.fc.renderAll();
+        this.fitCanvasToStage();
+      }
+
+      toggleAnimation() {
+        if (this.isAnimating) {
+          this.stopAnimation();
+          return false;
+        }
+        if (!this.fc) return false;
+        this.isAnimating = true;
+        const baseScaleX = this.bgImageObj ? this.bgImageObj.scaleX : 1;
+        const baseScaleY = this.bgImageObj ? this.bgImageObj.scaleY : 1;
+        const start = performance.now();
+
+        const step = (now) => {
+          if (!this.isAnimating) return;
+          const t = (now - start) / 1000;
+          if (this.bgImageObj) {
+            const pulse = 1 + Math.sin(t * 1.3) * 0.025;
+            this.bgImageObj.set({ scaleX: baseScaleX * pulse, scaleY: baseScaleY * pulse });
+          }
+          this.fc.renderAll();
+          this.animRaf = requestAnimationFrame(step);
+        };
+        this.animRaf = requestAnimationFrame(step);
+        return true;
+      }
+
+      stopAnimation() {
+        this.isAnimating = false;
+        if (this.animRaf) cancelAnimationFrame(this.animRaf);
+      }
+
+      exportImage(format = 'png') {
+        if (!this.fc) return;
+        const dataUrl = this.fc.toDataURL({
+          format: format === 'jpg' ? 'jpeg' : 'png',
+          quality: 0.95,
+          multiplier: 1
+        });
+        fetch(dataUrl)
+          .then((r) => r.blob())
+          .then((blob) => StudioUI.downloadBlob(blob, `get4games-post-${Date.now()}.${format}`));
+      }
+
+      async exportCarouselZip() {
+        if (!this.fc || typeof window.JSZip === 'undefined') {
+          StudioUI.toast('ZIP kütüphanesi yüklenemedi.', 'error');
+          return;
+        }
+        const prevTpl = this.template;
+        const prevSlide = this.slideIndex;
+        this.template = 'carousel';
+        const zip = new JSZip();
+
+        for (let i = 0; i < 4; i++) {
+          this.slideIndex = i;
+          await this.render();
+          const dataUrl = this.fc.toDataURL({ format: 'png', multiplier: 1 });
+          const base64 = dataUrl.split(',')[1];
+          zip.file(`get4games-carousel-slayt-${i + 1}.png`, base64, { base64: true });
+        }
+
+        this.template = prevTpl;
+        this.slideIndex = prevSlide;
+        await this.render();
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        StudioUI.downloadBlob(blob, `get4games-carousel-${Date.now()}.zip`);
+        StudioUI.toast('4 Slaytlık Carousel ZIP indirildi!', 'success');
+      }
+
+      async exportAnimatedWebm() {
+        if (!this.fc || !this.canvasEl.captureStream || typeof MediaRecorder === 'undefined') {
+          StudioUI.toast('Tarayıcınız tuval video kaydını desteklemiyor.', 'error');
+          return;
+        }
+        const wasAnim = this.isAnimating;
+        if (!wasAnim) this.toggleAnimation();
+
+        StudioUI.toast('4 saniyelik animasyonlu Post kaydediliyor...', 'info');
+        const stream = this.canvasEl.captureStream(30);
+        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+        await new Promise((resolve) => {
+          recorder.onstop = resolve;
+          recorder.start();
+          setTimeout(() => recorder.stop(), 4000);
+        });
+
+        if (!wasAnim) this.stopAnimation();
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        StudioUI.downloadBlob(blob, `get4games-animated-post-${Date.now()}.webm`);
+        StudioUI.toast('Animasyonlu Post (.WebM) indirildi!', 'success');
+      }
+    }
+
+    /**
+     * 7. SESLİ & KİNETİK REELS VİDEO STÜDYOSU (12 TEMA + TAM OPAK METİN + WEB AUDIO)
+     */
+    class ReelsStudioEngine {
+      constructor(canvasId, imageLoader) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+        this.imageLoader = imageLoader;
+        this.theme = 'framed';
+        this.category = 'OYUN HABERİ';
+        this.audioMode = 'cyber';
+        this.customAudioBuffer = null;
+        this.isPlaying = false;
+        this.currentTime = 0;
+        this.lastFrameTs = 0;
+        this.rafId = null;
+        this.activeSceneIdx = 0;
+
+        this.audioCtx = null;
+        this.audioTimer = null;
+        this.customSourceNode = null;
+        this.beatStep = 0;
+        this.eqLevels = new Array(16).fill(0.25);
+
+        this.scenes = [
+          {
+            id: 0,
+            duration: 4,
+            title: 'Get4Games Haber Stüdyosu',
+            subtitle: 'Otomatik oluşturulan haber özeti ve sahne görselleri burada oynatılır.',
+            imageUrl: '',
+            loadedImg: null
+          },
+          {
+            id: 1,
+            duration: 4,
+            title: 'ÖNE ÇIKAN DETAYLAR',
+            subtitle: 'Makale içindeki tüm görseller videonun sahnelerine otomatik yerleştirilir.',
+            imageUrl: '',
+            loadedImg: null
+          },
+          {
+            id: 2,
+            duration: 4,
+            title: 'GET4GAMES.COM',
+            subtitle: 'Oyun dünyasından son dakika gelişmeleri ve incelemeler için takip edin!',
+            imageUrl: '',
+            loadedImg: null
+          }
+        ];
+      }
+
+      getTotalDuration() {
+        return this.scenes.reduce((acc, s) => acc + (Number(s.duration) || 4), 0);
+      }
+
+      async preloadSceneImages(meta = {}) {
+        if (meta.category) this.category = meta.category;
+        this.renderFrame(this.currentTime);
+        for (let i = 0; i < this.scenes.length; i++) {
+          const s = this.scenes[i];
+          s.loadedImg = await this.imageLoader.loadHtmlImage(s.imageUrl, {
+            title: s.title,
+            category: this.category || 'REELS',
+            variant: i
+          });
+        }
+        this.renderFrame(this.currentTime);
+      }
+
+      startLiveAudio() {
+        if (this.audioMode === 'mute') return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        if (!this.audioCtx) {
+          this.audioCtx = new AudioCtx();
+        }
+        if (this.audioCtx.state === 'suspended') {
+          this.audioCtx.resume();
+        }
+        this.stopLiveAudio();
+
+        if (this.audioMode === 'custom' && this.customAudioBuffer) {
+          const src = this.audioCtx.createBufferSource();
+          src.buffer = this.customAudioBuffer;
+          src.loop = true;
+          const analyser = this.audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          src.connect(analyser);
+          analyser.connect(this.audioCtx.destination);
+          src.start(0, this.currentTime % this.customAudioBuffer.duration);
+          this.customSourceNode = src;
+          const freqData = new Uint8Array(analyser.frequencyBinCount);
+          this.audioTimer = setInterval(() => {
+            analyser.getByteFrequencyData(freqData);
+            for (let i = 0; i < 16; i++) {
+              this.eqLevels[i] = Math.max(0.15, (freqData[i] || 40) / 255);
+            }
+          }, 60);
+          return;
+        }
+
+        const tempoMs = this.audioMode === 'breaking' ? 220 : this.audioMode === 'cinematic' ? 420 : 260;
+        const notes = this.audioMode === 'cinematic'
+          ? [110, 130.81, 146.83, 164.81, 196.0, 164.81]
+          : [65.41, 65.41, 98.0, 65.41, 110.0, 82.41, 98.0, 130.81];
+
+        this.beatStep = 0;
+        this.audioTimer = setInterval(() => {
+          if (!this.audioCtx || !this.isPlaying) return;
+          const now = this.audioCtx.currentTime;
+          const step = this.beatStep++;
+
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+          osc.type = this.audioMode === 'cinematic' ? 'sine' : 'sawtooth';
+          osc.frequency.setValueAtTime(notes[step % notes.length], now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(this.audioMode === 'cinematic' ? 0.14 : 0.11, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (tempoMs / 1000) * 0.9);
+
+          const filter = this.audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(this.audioMode === 'cinematic' ? 520 : 950, now);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + (tempoMs / 1000));
+
+          if (step % 2 === 0 && this.audioMode !== 'cinematic') {
+            const kick = this.audioCtx.createOscillator();
+            const kGain = this.audioCtx.createGain();
+            kick.type = 'triangle';
+            kick.frequency.setValueAtTime(135, now);
+            kick.frequency.exponentialRampToValueAtTime(38, now + 0.12);
+            kGain.gain.setValueAtTime(0.22, now);
+            kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            kick.connect(kGain);
+            kGain.connect(this.audioCtx.destination);
+            kick.start(now);
+            kick.stop(now + 0.15);
+          }
+
+          for (let i = 0; i < 16; i++) {
+            const wave = Math.abs(Math.sin(step * 0.7 + i * 0.45));
+            this.eqLevels[i] = 0.22 + wave * (step % 2 === 0 ? 0.75 : 0.45);
+          }
+        }, tempoMs);
+      }
+
+      stopLiveAudio() {
+        if (this.audioTimer) {
+          clearInterval(this.audioTimer);
+          this.audioTimer = null;
+        }
+        if (this.customSourceNode) {
+          try { this.customSourceNode.stop(); } catch {}
+          this.customSourceNode = null;
+        }
+      }
+
+      togglePlay() {
+        if (this.isPlaying) {
+          this.pause();
+          return false;
+        }
+        this.isPlaying = true;
+        this.lastFrameTs = performance.now();
+        this.startLiveAudio();
+        const loop = (now) => {
+          if (!this.isPlaying) return;
+          const dt = (now - this.lastFrameTs) / 1000;
+          this.lastFrameTs = now;
+          const total = this.getTotalDuration();
+          this.currentTime += dt;
+          if (this.currentTime >= total) {
+            this.currentTime = 0;
+          }
+          this.renderFrame(this.currentTime);
+          this.rafId = requestAnimationFrame(loop);
+        };
+        this.rafId = requestAnimationFrame(loop);
+        return true;
+      }
+
+      pause() {
+        this.isPlaying = false;
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.stopLiveAudio();
+        this.renderFrame(this.currentTime);
+      }
+
+      restart() {
+        this.currentTime = 0;
+        this.renderFrame(0);
+      }
+
+      wrapLines(ctx, text, maxWidth) {
+        const words = String(text || '').split(/\s+/).filter(Boolean);
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      fitTextBlock(ctx, text, maxWidth, maxHeight, startSize, minSize, fontWeight = '800', fontFamily = 'Inter, sans-serif') {
+        let size = startSize;
+        while (size >= minSize) {
+          ctx.font = `${fontWeight} ${size}px ${fontFamily}`;
+          const lines = this.wrapLines(ctx, text, maxWidth);
+          const lineHeight = size * 1.24;
+          if (lines.length * lineHeight <= maxHeight) {
+            return { lines, size, lineHeight, totalHeight: lines.length * lineHeight };
+          }
+          size -= 2;
+        }
+        ctx.font = `${fontWeight} ${minSize}px ${fontFamily}`;
+        const lines = this.wrapLines(ctx, text, maxWidth);
+        const lineHeight = minSize * 1.22;
+        return { lines, size: minSize, lineHeight, totalHeight: lines.length * lineHeight };
+      }
+
+      renderFrame(timeSec = 0) {
+        if (!this.ctx || !this.canvas) return;
+        const ctx = this.ctx;
+        const W = this.canvas.width;
+        const H = this.canvas.height;
+        const totalDur = this.getTotalDuration();
+
+        let acc = 0;
+        let scene = this.scenes[0];
+        let localTime = 0;
+        for (const s of this.scenes) {
+          const d = Number(s.duration) || 4;
+          if (timeSec <= acc + d || s === this.scenes[this.scenes.length - 1]) {
+            scene = s;
+            localTime = Math.max(0, timeSec - acc);
+            break;
+          }
+          acc += d;
+        }
+        const progress = Math.min(1, localTime / (Number(scene.duration) || 4));
+
+        const tc = document.getElementById('reelsTimecodeLabel');
+        if (tc) {
+          const fmt = (sec) => `00:${String(Math.floor(sec)).padStart(2, '0')}`;
+          tc.textContent = `${fmt(timeSec)} / ${fmt(totalDur)}`;
+        }
+
+        const themeObj = REELS_THEMES.find((t) => t.id === this.theme) || REELS_THEMES[0];
+        const accent = themeObj.accent || '#6366F1';
+        const theme = this.theme;
+
+        // 1. Koyu Editoryal Zemin
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#09090B';
+        ctx.fillRect(0, 0, W, H);
+
+        const img = scene.loadedImg;
+        if (img && img.width && img.height) {
+          if (theme === 'framed' || theme === 'spotlight' || theme === 'magazine_reel' || theme === 'review_reels') {
+            ctx.save();
+            ctx.filter = 'blur(24px) brightness(0.4)';
+            const bgScale = Math.max(W / img.width, H / img.height) * 1.1;
+            const bw = img.width * bgScale;
+            const bh = img.height * bgScale;
+            ctx.drawImage(img, (W - bw) / 2, (H - bh) / 2, bw, bh);
+            ctx.restore();
+
+            if (theme === 'spotlight') {
+              const halo = ctx.createRadialGradient(W / 2, 370, 40, W / 2, 370, 350);
+              halo.addColorStop(0, accent + '55');
+              halo.addColorStop(1, 'transparent');
+              ctx.fillStyle = halo;
+              ctx.fillRect(0, 120, W, 540);
+            }
+
+            const frameX = 44;
+            const frameY = 155;
+            const frameW = W - 88;
+            const frameH = 420;
+            const zoom = 1 + progress * 0.06;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(frameX, frameY, frameW, frameH, 24);
+            ctx.clip();
+            const fScale = Math.max(frameW / img.width, frameH / img.height) * zoom;
+            const fw = img.width * fScale;
+            const fh = img.height * fScale;
+            ctx.drawImage(img, frameX + (frameW - fw) / 2, frameY + (frameH - fh) / 2, fw, fh);
+            ctx.restore();
+
+            ctx.strokeStyle = theme === 'magazine_reel' ? 'rgba(255,255,255,0.45)' : accent;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(frameX, frameY, frameW, frameH, 24);
+            ctx.stroke();
+          } else if (theme === 'splitcard') {
+            const topH = 580;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, W, topH);
+            ctx.clip();
+            const zoom = 1.03 + progress * 0.07;
+            const scale = Math.max(W / img.width, topH / img.height) * zoom;
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.drawImage(img, (W - dw) / 2, (topH - dh) / 2, dw, dh);
+            ctx.restore();
+
+            ctx.fillStyle = accent;
+            ctx.fillRect(0, topH - 3, W, 6);
+          } else if (theme === 'cinema_bars') {
+            const cTop = 175;
+            const cH = 380;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, cTop, W, cH);
+            ctx.clip();
+            const zoom = 1.02 + progress * 0.08;
+            const scale = Math.max(W / img.width, cH / img.height) * zoom;
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            ctx.drawImage(img, (W - dw) / 2, cTop + (cH - dh) / 2, dw, dh);
+            ctx.restore();
+          } else {
+            const zoom = 1.04 + progress * 0.11;
+            const scale = Math.max(W / img.width, H / img.height) * zoom;
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            const panX = Math.sin(timeSec * 0.6) * 16;
+            ctx.drawImage(img, (W - dw) / 2 + panX, (H - dh) / 2, dw, dh);
+          }
+        }
+
+        // 2. Sinematik Koyu Gradyan Örtüsü
+        if (theme !== 'splitcard' && theme !== 'cinema_bars') {
+          const grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, 'rgba(9,9,11,0.78)');
+          grad.addColorStop(0.35, 'rgba(9,9,11,0.14)');
+          grad.addColorStop(0.52, 'rgba(9,9,11,0.88)');
+          grad.addColorStop(1, '#09090B');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // CyberHUD Köşe Çerçeveleri
+        if (theme === 'cyberhud') {
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 3.5;
+          const m = 28;
+          const len = 46;
+          ctx.beginPath();
+          ctx.moveTo(m, m + len); ctx.lineTo(m, m); ctx.lineTo(m + len, m);
+          ctx.moveTo(W - m - len, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + len);
+          ctx.moveTo(m, H - m - len); ctx.lineTo(m, H - m); ctx.lineTo(m + len, H - m);
+          ctx.moveTo(W - m - len, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - len);
+          ctx.stroke();
+        }
+
+        // 3. Üst Sahne İlerleme Çubukları & Sade Marka Başlığı
+        const barGap = 10;
+        const barW = (W - 88 - barGap * (this.scenes.length - 1)) / this.scenes.length;
+        this.scenes.forEach((s, idx) => {
+          const bx = 44 + idx * (barW + barGap);
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.beginPath();
+          ctx.roundRect(bx, 34, barW, 5, 3);
+          ctx.fill();
+
+          let fillRatio = 0;
+          if (s.id < scene.id) fillRatio = 1;
+          else if (s.id === scene.id) fillRatio = progress;
+
+          if (fillRatio > 0) {
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.roundRect(bx, 34, barW * fillRatio, 5, 3);
+            ctx.fill();
+          }
+        });
+
+        ctx.fillStyle = 'rgba(9, 9, 11, 0.78)';
+        ctx.beginPath();
+        ctx.roundRect(44, 56, 232, 42, 10);
+        ctx.fill();
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.roundRect(56, 68, 16, 16, 4);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 18px "Plus Jakarta Sans", Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('GET4GAMES.COM', 82, 83);
+
+        if (theme === 'ticker' || theme === 'crimson_alert') {
+          ctx.fillStyle = '#EF4444';
+          ctx.beginPath();
+          ctx.roundRect(W - 235, 56, 191, 42, 10);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 17px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('● SON DAKİKA', W - 139, 83);
+          ctx.textAlign = 'left';
+        }
+
+        // 4. TAM OPAK & YÜKSEK KONTRASTLI BAŞLIK + ÖZET KARTI
+        const cardX = 40;
+        const cardW = W - 80;
+        const cardBottom = H - 108;
+        const pad = 30;
+        const innerW = cardW - pad * 2;
+
+        const safeTitle = String(scene.title || 'Get4Games Haberi').trim();
+        const safeSub = String(scene.subtitle || 'Haber detayları Get4Games.com adresinde yayında.').trim();
+
+        const titleFit = this.fitTextBlock(ctx, safeTitle, innerW, 185, 40, 25, '800', '"Plus Jakarta Sans", Inter, sans-serif');
+        const subFit = this.fitTextBlock(ctx, safeSub, innerW, 270, 25, 18, '500', 'Inter, sans-serif');
+
+        const badgeAreaH = 38;
+        const cardH = pad + badgeAreaH + 14 + titleFit.totalHeight + 16 + subFit.totalHeight + pad;
+        const cardY = cardBottom - cardH;
+
+        const slideEase = this.isPlaying ? Math.min(1, localTime / 0.25) : 1;
+        const yOffset = (1 - slideEase) * 14;
+
+        ctx.save();
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = theme === 'oled_clean' ? '#09090B' : 'rgba(17, 18, 22, 0.96)';
+        ctx.beginPath();
+        ctx.roundRect(cardX, cardY + yOffset, cardW, cardH, 24);
+        ctx.fill();
+
+        ctx.strokeStyle = theme === 'oled_clean' ? 'rgba(255,255,255,0.18)' : accent;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(cardX, cardY + yOffset, cardW, cardH, 24);
+        ctx.stroke();
+
+        const pillText = `${String(this.category || 'HABER').toUpperCase()} • SAHNE ${scene.id + 1}/3`;
+        ctx.font = '800 16px Inter, sans-serif';
+        const pillW = Math.min(innerW, ctx.measureText(pillText).width + 30);
+        ctx.fillStyle = accent + '26';
+        ctx.beginPath();
+        ctx.roundRect(cardX + pad, cardY + yOffset + pad, pillW, 32, 10);
+        ctx.fill();
+
+        ctx.fillStyle = accent === '#E4E4E7' ? '#FFFFFF' : accent;
+        ctx.textAlign = 'left';
+        ctx.fillText(pillText, cardX + pad + 15, cardY + yOffset + pad + 22);
+
+        const titleStartY = cardY + yOffset + pad + badgeAreaH + 14;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `800 ${titleFit.size}px "Plus Jakarta Sans", Inter, sans-serif`;
+        titleFit.lines.forEach((line, idx) => {
+          ctx.fillText(line, cardX + pad, titleStartY + titleFit.size + idx * titleFit.lineHeight);
+        });
+
+        const subStartY = titleStartY + titleFit.totalHeight + 16;
+        ctx.fillStyle = '#D4D4D8';
+        ctx.font = `500 ${subFit.size}px Inter, sans-serif`;
+        subFit.lines.forEach((line, idx) => {
+          ctx.fillText(line, cardX + pad, subStartY + subFit.size + idx * subFit.lineHeight);
+        });
+
+        ctx.restore();
+
+        // 5. Alt Sese Duyarlı Ekolayzır Çubukları
+        const eqCount = 16;
+        const eqW = 9;
+        const eqGap = 8;
+        const eqTotalW = eqCount * eqW + (eqCount - 1) * eqGap;
+        const eqStartX = (W - eqTotalW) / 2;
+        const eqBaseY = H - 38;
+
+        for (let i = 0; i < eqCount; i++) {
+          const level = this.isPlaying ? this.eqLevels[i] : (0.25 + Math.abs(Math.sin(i * 0.6)) * 0.3);
+          const bh = Math.round(8 + level * 36);
+          ctx.fillStyle = i % 2 === 0 ? accent : 'rgba(255,255,255,0.45)';
+          ctx.beginPath();
+          ctx.roundRect(eqStartX + i * (eqW + eqGap), eqBaseY - bh, eqW, bh, 4);
+          ctx.fill();
+        }
+      }
+
+      async createAudioTrackBuffer(totalSeconds, mode) {
+        if (mode === 'mute') return null;
+        const sampleRate = 44100;
+        const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!OfflineCtx) return null;
+
+        const offline = new OfflineCtx(2, Math.ceil(totalSeconds * sampleRate), sampleRate);
+
+        if (mode === 'custom' && this.customAudioBuffer) {
+          const src = offline.createBufferSource();
+          src.buffer = this.customAudioBuffer;
+          src.loop = true;
+          src.connect(offline.destination);
+          src.start(0);
+          return await offline.startRendering();
+        }
+
+        const stepSec = mode === 'breaking' ? 0.22 : mode === 'cinematic' ? 0.42 : 0.26;
+        const notes = [65.41, 65.41, 98.0, 65.41, 110.0, 82.41, 98.0, 130.81];
+        let step = 0;
+        for (let t = 0; t < totalSeconds; t += stepSec) {
+          const osc = offline.createOscillator();
+          const gain = offline.createGain();
+          osc.type = mode === 'cinematic' ? 'sine' : 'sawtooth';
+          osc.frequency.setValueAtTime(notes[step % notes.length], t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + stepSec * 0.9);
+          osc.connect(gain);
+          gain.connect(offline.destination);
+          osc.start(t);
+          osc.stop(t + stepSec);
+          step++;
+        }
+        return await offline.startRendering();
+      }
+
+      async exportMp4() {
+        if (typeof VideoEncoder === 'undefined') {
+          StudioUI.toast('Tarayıcınız WebCodecs MP4 kodlayıcıyı desteklemiyor. Sesli WebM butonunu kullanabilirsiniz.', 'error');
+          return;
+        }
+
+        const box = document.getElementById('reelsExportProgressBox');
+        const bar = document.getElementById('reelsExportProgressBar');
+        const pct = document.getElementById('reelsExportPercentText');
+        const status = document.getElementById('reelsExportStatusText');
+
+        box.classList.remove('hidden');
+        status.textContent = 'MP4 paketleyici yükleniyor...';
+        bar.style.width = '8%';
+        pct.textContent = '8%';
+
+        try {
+          const Mp4Muxer = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/+esm');
+          const totalDur = this.getTotalDuration();
+          const fps = 30;
+          const totalFrames = Math.ceil(totalDur * fps);
+          const includeAudio = this.audioMode !== 'mute' && typeof AudioEncoder !== 'undefined';
+
+          const target = new Mp4Muxer.ArrayBufferTarget();
+          const muxer = new Mp4Muxer.Muxer({
+            target,
+            video: { codec: 'avc', width: this.canvas.width, height: this.canvas.height },
+            audio: includeAudio ? { codec: 'aac', numberOfChannels: 2, sampleRate: 44100 } : undefined,
+            fastStart: 'in-memory'
+          });
+
+          const vEnc = new VideoEncoder({
+            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+            error: (e) => console.error(e)
+          });
+          vEnc.configure({
+            codec: 'avc1.42001f',
+            width: this.canvas.width,
+            height: this.canvas.height,
+            bitrate: 3_200_000,
+            framerate: fps
+          });
+
+          let aEnc = null;
+          if (includeAudio) {
+            aEnc = new AudioEncoder({
+              output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+              error: (e) => console.error(e)
+            });
+            aEnc.configure({
+              codec: 'mp4a.40.2',
+              numberOfChannels: 2,
+              sampleRate: 44100,
+              bitrate: 128_000
+            });
+          }
+
+          this.pause();
+          status.textContent = 'Kareler işleniyor...';
+
+          for (let f = 0; f < totalFrames; f++) {
+            const t = f / fps;
+            for (let i = 0; i < 16; i++) {
+              this.eqLevels[i] = 0.25 + Math.abs(Math.sin(t * 7 + i * 0.5)) * 0.7;
+            }
+            this.renderFrame(t);
+            const frame = new VideoFrame(this.canvas, { timestamp: Math.round(t * 1_000_000) });
+            vEnc.encode(frame, { keyFrame: f % 30 === 0 });
+            frame.close();
+
+            if (f % 10 === 0) {
+              const p = Math.round(10 + (f / totalFrames) * 75);
+              bar.style.width = `${p}%`;
+              pct.textContent = `${p}%`;
+              await new Promise((r) => setTimeout(r, 0));
+            }
+          }
+
+          await vEnc.flush();
+          vEnc.close();
+
+          if (includeAudio && aEnc) {
+            status.textContent = 'Ses katmanı birleştiriliyor...';
+            const aBuf = await this.createAudioTrackBuffer(totalDur, this.audioMode);
+            if (aBuf) {
+              const n = aBuf.length;
+              const planar = new Float32Array(n * 2);
+              planar.set(aBuf.getChannelData(0), 0);
+              planar.set(aBuf.getChannelData(1), n);
+              const aData = new AudioData({
+                format: 'f32-planar',
+                sampleRate: 44100,
+                numberOfFrames: n,
+                numberOfChannels: 2,
+                timestamp: 0,
+                data: planar
+              });
+              aEnc.encode(aData);
+              aData.close();
+            }
+            await aEnc.flush();
+            aEnc.close();
+          }
+
+          bar.style.width = '96%';
+          pct.textContent = '96%';
+          status.textContent = 'MP4 dosyası paketleniyor...';
+          muxer.finalize();
+
+          const mp4Blob = new Blob([target.buffer], { type: 'video/mp4' });
+          StudioUI.downloadBlob(mp4Blob, `get4games-reels-${Date.now()}.mp4`);
+          bar.style.width = '100%';
+          pct.textContent = '100%';
+          StudioUI.toast('Sesli MP4 Reels videosu indirildi!', 'success');
+        } catch (err) {
+          console.error('MP4 Export Hatası:', err);
+          StudioUI.toast('MP4 kodlama desteklenmiyor veya hata oluştu. Sesli WebM butonunu deneyin.', 'error');
+        } finally {
+          setTimeout(() => {
+            box.classList.add('hidden');
+            bar.style.width = '0%';
+            pct.textContent = '0%';
+          }, 1500);
+        }
+      }
+
+      async exportWebm() {
+        if (!this.canvas.captureStream || typeof MediaRecorder === 'undefined') {
+          StudioUI.toast('Tarayıcınız WebM video kaydını desteklemiyor.', 'error');
+          return;
+        }
+        const totalDur = this.getTotalDuration();
+        const box = document.getElementById('reelsExportProgressBox');
+        const bar = document.getElementById('reelsExportProgressBar');
+        const pct = document.getElementById('reelsExportPercentText');
+        const status = document.getElementById('reelsExportStatusText');
+
+        box.classList.remove('hidden');
+        status.textContent = 'Sesli WebM Reels kaydediliyor...';
+
+        const stream = this.canvas.captureStream(30);
+        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+        this.restart();
+        this.togglePlay();
+
+        const start = performance.now();
+        const progressTimer = setInterval(() => {
+          const p = Math.min(99, Math.round(((performance.now() - start) / (totalDur * 1000)) * 100));
+          bar.style.width = `${p}%`;
+          pct.textContent = `${p}%`;
+        }, 150);
+
+        await new Promise((resolve) => {
+          recorder.onstop = resolve;
+          recorder.start();
+          setTimeout(() => recorder.stop(), totalDur * 1000);
+        });
+
+        clearInterval(progressTimer);
+        this.pause();
+        bar.style.width = '100%';
+        pct.textContent = '100%';
+
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        StudioUI.downloadBlob(blob, `get4games-reels-${Date.now()}.webm`);
+        StudioUI.toast('WebM Reels videosu indirildi!', 'success');
+
+        setTimeout(() => {
+          box.classList.add('hidden');
+          bar.style.width = '0%';
+          pct.textContent = '0%';
+        }, 1200);
+      }
+    }
+
+    /**
+     * 8. INDEXEDDB YEREL PROJE DEPOSU
+     */
+    class LocalProjectDB {
+      constructor() {
+        this.db = null;
+        this.memoryFallback = [];
+      }
+
+      async open() {
+        if (typeof indexedDB === 'undefined') return;
+        return new Promise((resolve) => {
+          try {
+            const req = indexedDB.open('Get4GamesStudioV4', 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('projects')) {
+                db.createObjectStore('projects', { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = (e) => { this.db = e.target.result; resolve(); };
+            req.onerror = () => { this.db = null; resolve(); };
+            req.onblocked = () => { this.db = null; resolve(); };
+          } catch {
+            this.db = null;
+            resolve();
+          }
+        });
+      }
+
+      async save(proj) {
+        const item = { ...proj, updatedAt: new Date().toISOString() };
+        if (!this.db) {
+          const idx = this.memoryFallback.findIndex((p) => p.id === item.id);
+          if (idx >= 0) this.memoryFallback[idx] = item;
+          else this.memoryFallback.unshift(item);
+          return;
+        }
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction('projects', 'readwrite');
+          tx.objectStore('projects').put(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async getAll() {
+        if (!this.db) {
+          return [...this.memoryFallback].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+        }
+        return new Promise((resolve) => {
+          const tx = this.db.transaction('projects', 'readonly');
+          const req = tx.objectStore('projects').getAll();
+          req.onsuccess = () => resolve(req.result.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)));
+          req.onerror = () => resolve([]);
+        });
+      }
+
+      async remove(id) {
+        if (!this.db) {
+          this.memoryFallback = this.memoryFallback.filter((p) => p.id !== id);
+          return;
+        }
+        return new Promise((resolve) => {
+          const tx = this.db.transaction('projects', 'readwrite');
+          tx.objectStore('projects').delete(id);
+          tx.oncomplete = () => resolve();
+        });
+      }
+    }
+
+    /**
+     * 9. GITHUB REPOSITORY (.ZIP) PAKETLEYİCİ
+     */
+    async function exportGitHubRepoPackage() {
+      if (typeof window.JSZip === 'undefined') {
+        StudioUI.toast('JSZip yüklenemedi.', 'error');
+        return;
+      }
+      const zip = new JSZip();
+      const root = zip.folder('get4games-creator-studio');
+      root.file('index.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+      root.file('.nojekyll', '');
+      root.file('.gitignore', 'node_modules/\n.env\n.env.local\n.DS_Store\n*.log\n');
+      root.file('README.md', '# Get4Games Creator Studio\n\n24 Post şablonlu ve 12 Sesli Reels temalı istemci tabanlı içerik üretim stüdyosu.\n');
+      root.folder('.github/workflows').file('deploy.yml', `name: Deploy to GitHub Pages
+on:
+  push:
+    branches: ["main"]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: \${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - id: deployment
+        uses: actions/deploy-pages@v4
+`);
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      StudioUI.downloadBlob(blob, 'get4games-creator-studio.zip');
+      StudioUI.toast('GitHub repo paketi (.ZIP) indirildi!', 'success');
+    }
+
+    /**
+     * 10. ANA STÜDYO ORKESTRASYONU
+     */
+    const bootStudio = async () => {
+      const bind = (id, event, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(event, fn);
+      };
+
+      try {
+        const db = new LocalProjectDB();
+        await db.open();
+
+        const imageLoader = new CorsSafeImageLoader();
+        const geminiAI = new GeminiStudioAI();
+        const feed = new Get4GamesAutoFeed();
+        const postEngine = new PostStudioEngine('postFabricCanvas', imageLoader);
+        const reelsEngine = new ReelsStudioEngine('reelsCanvas', imageLoader);
+
+        let selectedArticle = null;
+        let currentMode = 'post';
+        let postCategoryFilter = 'all';
+
+        // 24 Post Şablonunu Render Et
+        const renderPostTemplatesUI = () => {
+          const grid = document.getElementById('postTemplateGrid');
+          if (!grid) return;
+          grid.innerHTML = '';
+          const filtered = POST_TEMPLATES.filter((t) => postCategoryFilter === 'all' || t.cat === postCategoryFilter);
+          filtered.forEach((tpl) => {
+            const active = postEngine.template === tpl.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `p-2 rounded-xl border text-left transition ${active ? 'border-indigo-500 bg-indigo-500/15' : 'border-zinc-800 bg-studio-950 hover:border-zinc-700'}`;
+            btn.innerHTML = `
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${tpl.accent}"></span>
+                <span class="text-[11px] font-extrabold text-white truncate">${tpl.name}</span>
+              </div>
+              <div class="text-[9px] text-zinc-400 truncate">${tpl.desc}</div>
+            `;
+            btn.addEventListener('click', async () => {
+              postEngine.template = tpl.id;
+              const cBar = document.getElementById('carouselSlidesBar');
+              if (cBar) cBar.classList.toggle('hidden', tpl.id !== 'carousel');
+              renderPostTemplatesUI();
+              await postEngine.render();
+            });
+            grid.appendChild(btn);
+          });
+        };
+
+        document.querySelectorAll('.pcat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.pcat-btn').forEach((b) => {
+              b.className = 'pcat-btn px-2 py-0.5 rounded-md bg-studio-800 text-zinc-400 hover:text-white text-[10px] font-bold';
+            });
+            btn.className = 'pcat-btn px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-bold';
+            postCategoryFilter = btn.dataset.cat;
+            renderPostTemplatesUI();
+          });
+        });
+
+        // 12 Reels Temasını Render Et
+        const renderReelsThemesUI = () => {
+          const grid = document.getElementById('reelsThemeButtons');
+          if (!grid) return;
+          grid.innerHTML = '';
+          REELS_THEMES.forEach((th) => {
+            const active = reelsEngine.theme === th.id;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `p-2 rounded-xl border text-left transition ${active ? 'border-indigo-500 bg-indigo-500/15' : 'border-zinc-800 bg-studio-950 hover:border-zinc-700'}`;
+            btn.innerHTML = `
+              <div class="text-[11px] font-extrabold text-white truncate">${th.name}</div>
+              <div class="text-[9px] text-zinc-400 truncate">${th.desc}</div>
+            `;
+            btn.addEventListener('click', () => {
+              reelsEngine.theme = th.id;
+              renderReelsThemesUI();
+              reelsEngine.renderFrame(reelsEngine.currentTime);
+            });
+            grid.appendChild(btn);
+          });
+        };
+
+        renderPostTemplatesUI();
+        renderReelsThemesUI();
+
+        const codecBanner = document.getElementById('codecSupportBanner');
+        if (codecBanner) {
+          const hasWebCodecs = typeof VideoEncoder !== 'undefined';
+          const hasWebm = typeof MediaRecorder !== 'undefined';
+          codecBanner.innerHTML = hasWebCodecs
+            ? `<span class="text-emerald-400 font-bold">✅ WebCodecs MP4 (H.264 + AAC) &amp; WebM Destekleniyor</span><span class="font-mono text-[10px] text-zinc-400">720×1280 @30fps</span>`
+            : `<span class="text-amber-300 font-bold">⚠️ MP4 (WebCodecs) bu tarayıcıda kapalı; ${hasWebm ? 'WebM Video aktif' : 'Video kaydı kısıtlı'}.</span>`;
+        }
+
+        const switchMode = (mode) => {
+          currentMode = mode;
+          const postPanel = document.getElementById('postStudioPanel');
+          const reelsPanel = document.getElementById('reelsStudioPanel');
+          const tabPost = document.getElementById('tabModePost');
+          const tabReels = document.getElementById('tabModeReels');
+
+          if (mode === 'post') {
+            postPanel.classList.remove('hidden');
+            reelsPanel.classList.add('hidden');
+            reelsEngine.pause();
+            document.getElementById('reelsPlayIcon').textContent = '🔊';
+            document.getElementById('reelsPlayText').textContent = 'Sesli Oynat';
+
+            tabPost.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-md flex items-center justify-center gap-1.5';
+            tabReels.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-zinc-400 hover:text-white flex items-center justify-center gap-1.5';
+            postEngine.fitCanvasToStage();
+          } else {
+            postPanel.classList.add('hidden');
+            reelsPanel.classList.remove('hidden');
+            postEngine.stopAnimation();
+            document.getElementById('postAnimBtnLabel').textContent = 'Canlı Post Animasyonunu Başlat';
+
+            tabReels.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow-md flex items-center justify-center gap-1.5';
+            tabPost.className = 'flex-1 sm:flex-initial px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-zinc-400 hover:text-white flex items-center justify-center gap-1.5';
+            reelsEngine.renderFrame(reelsEngine.currentTime);
+          }
+        };
+
+        bind('tabModePost', 'click', () => switchMode('post'));
+        bind('tabModeReels', 'click', () => switchMode('reels'));
+
+        const renderReelsScenesUI = () => {
+          const list = document.getElementById('reelsScenesList');
+          if (!list) return;
+          list.innerHTML = '';
+          const totalBadge = document.getElementById('reelsTotalDurationBadge');
+          if (totalBadge) totalBadge.textContent = `Toplam: ${reelsEngine.getTotalDuration().toFixed(1)} sn`;
+
+          reelsEngine.scenes.forEach((sc, idx) => {
+            const isSelected = reelsEngine.activeSceneIdx === idx;
+            const card = document.createElement('div');
+            card.className = `p-2 rounded-xl border transition cursor-pointer ${isSelected ? 'bg-indigo-500/10 border-indigo-500' : 'bg-studio-950 border-zinc-800 hover:border-zinc-700'}`;
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-extrabold ${isSelected ? 'text-indigo-400' : 'text-white'}">Sahne ${idx + 1}</span>
+                <div class="flex items-center gap-1">
+                  <label class="text-[10px] text-zinc-400">Süre:</label>
+                  <input type="number" min="2" max="15" value="${sc.duration}" data-sidx="${idx}" class="scene-dur-input w-11 px-1 py-0.5 rounded bg-studio-900 border border-zinc-700 text-[11px] text-white text-center" />
+                </div>
+              </div>
+              <input type="text" value="${StudioUI.escapeHtml(sc.title)}" data-sidx="${idx}" class="scene-title-input w-full px-2 py-1 rounded-lg bg-studio-900 border border-zinc-800 text-xs font-bold text-white mb-1" />
+              <textarea rows="2" data-sidx="${idx}" class="scene-sub-input w-full px-2 py-1 rounded-lg bg-studio-900 border border-zinc-800 text-[11px] text-zinc-300 resize-none">${StudioUI.escapeHtml(sc.subtitle)}</textarea>
+            `;
+            card.addEventListener('click', () => {
+              reelsEngine.activeSceneIdx = idx;
+              renderReelsScenesUI();
+            });
+            list.appendChild(card);
+          });
+
+          list.querySelectorAll('.scene-dur-input').forEach((inp) => {
+            inp.addEventListener('change', (e) => {
+              const i = Number(e.target.dataset.sidx);
+              reelsEngine.scenes[i].duration = Math.max(2, Math.min(15, Number(e.target.value) || 4));
+              renderReelsScenesUI();
+              reelsEngine.renderFrame(reelsEngine.currentTime);
+            });
+          });
+          list.querySelectorAll('.scene-title-input').forEach((inp) => {
+            inp.addEventListener('input', (e) => {
+              const i = Number(e.target.dataset.sidx);
+              reelsEngine.scenes[i].title = e.target.value;
+              reelsEngine.renderFrame(reelsEngine.currentTime);
+            });
+          });
+          list.querySelectorAll('.scene-sub-input').forEach((inp) => {
+            inp.addEventListener('input', (e) => {
+              const i = Number(e.target.dataset.sidx);
+              reelsEngine.scenes[i].subtitle = e.target.value;
+              reelsEngine.renderFrame(reelsEngine.currentTime);
+            });
+          });
+        };
+
+        const selectArticle = async (article) => {
+          selectedArticle = article;
+          renderArticlesList(document.getElementById('feedSearchInput')?.value || '');
+
+          const gallery = document.getElementById('articleImagesGallery');
+          const imgSources = article.images && article.images.length > 0
+            ? article.images
+            : [
+                imageLoader.createFallbackArtwork(article.title, article.category, 0),
+                imageLoader.createFallbackArtwork(article.title, article.category, 1),
+                imageLoader.createFallbackArtwork(article.title, article.category, 2)
+              ];
+
+          if (gallery) {
+            gallery.innerHTML = '';
+            imgSources.forEach((src, idx) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'group relative aspect-video rounded-lg overflow-hidden border border-zinc-800 hover:border-indigo-500 bg-studio-950';
+              btn.innerHTML = `<img src="${src}" alt="Görsel ${idx + 1}" class="w-full h-full object-cover" onerror="this.src='${imageLoader.createFallbackArtwork(article.title, article.category, idx)}'" /><span class="absolute bottom-1 right-1 px-1.5 py-0.2 rounded bg-black/80 text-[9px] font-bold text-indigo-300">#${idx + 1}</span>`;
+              btn.addEventListener('click', async () => {
+                if (currentMode === 'post') {
+                  await postEngine.render({ imageUrl: src });
+                  StudioUI.toast(`Görsel #${idx + 1} Post tuvaline uygulandı.`, 'success');
+                } else {
+                  const sIdx = reelsEngine.activeSceneIdx;
+                  reelsEngine.scenes[sIdx].imageUrl = src;
+                  await reelsEngine.preloadSceneImages({ category: article.category });
+                  StudioUI.toast(`Görsel #${idx + 1} Reels Sahne ${sIdx + 1}'e eklendi.`, 'success');
+                }
+              });
+              gallery.appendChild(btn);
+            });
+          }
+
+          const editorial = await geminiAI.generateEditorialPackage(article);
+          document.getElementById('studioCategoryInput').value = article.category || 'OYUN HABERİ';
+          document.getElementById('studioHeadlineInput').value = editorial.headline;
+          document.getElementById('studioSummaryInput').value = editorial.summary;
+          document.getElementById('studioCaptionInput').value = editorial.caption;
+          document.getElementById('summaryCharCounter').textContent = `${editorial.summary.length} karakter`;
+
+          reelsEngine.category = article.category || 'OYUN HABERİ';
+          reelsEngine.scenes.forEach((sc, i) => {
+            sc.title = editorial.scenes[i]?.title || editorial.headline;
+            sc.subtitle = editorial.scenes[i]?.subtitle || editorial.summary;
+            sc.imageUrl = imgSources[i % imgSources.length];
+          });
+          renderReelsScenesUI();
+          reelsEngine.renderFrame(0);
+
+          await Promise.all([
+            postEngine.render({
+              title: editorial.headline,
+              summary: editorial.summary,
+              category: article.category || 'OYUN HABERİ',
+              imageUrl: imgSources[0],
+              allImages: imgSources
+            }),
+            reelsEngine.preloadSceneImages({ category: article.category || 'OYUN HABERİ' })
+          ]);
+        };
+
+        const renderArticlesList = (filter = '') => {
+          const list = document.getElementById('articlesList');
+          if (!list) return;
+          const q = filter.trim().toLowerCase();
+          const filtered = feed.articles.filter((a) =>
+            !q || a.title.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)
+          );
+
+          list.innerHTML = '';
+          filtered.forEach((art, idx) => {
+            const active = selectedArticle && selectedArticle.id === art.id;
+            const thumb = art.images?.[0] || imageLoader.createFallbackArtwork(art.title, art.category, idx);
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = `min-w-[235px] lg:min-w-0 w-full p-2 rounded-xl border text-left transition flex items-start gap-2.5 ${active ? 'bg-indigo-500/15 border-indigo-500' : 'bg-studio-950 border-zinc-800 hover:border-zinc-700'}`;
+            card.innerHTML = `
+              <img src="${thumb}" alt="" class="w-14 h-14 rounded-lg object-cover shrink-0 bg-studio-800" onerror="this.src='${imageLoader.createFallbackArtwork(art.title, art.category, idx)}'" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1 mb-0.5">
+                  <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 truncate">${StudioUI.escapeHtml(art.category)}</span>
+                  <span class="text-[9px] text-zinc-500 shrink-0">${StudioUI.escapeHtml(art.date)}</span>
+                </div>
+                <div class="text-[11px] font-bold text-white line-clamp-2 leading-snug">${StudioUI.escapeHtml(art.title)}</div>
+              </div>
+            `;
+            card.addEventListener('click', () => selectArticle(art));
+            list.appendChild(card);
+          });
+        };
+
+        const loadFeed = async () => {
+          const statusEl = document.getElementById('feedStatusText');
+          const noticeBox = document.getElementById('feedNoticeBox');
+          if (statusEl) statusEl.textContent = 'get4games.com haberleri çekiliyor...';
+
+          const result = await feed.fetchLivePosts();
+          if (result.ok) {
+            if (statusEl) statusEl.textContent = `Bağlandı • ${result.articles.length} haber (${result.source})`;
+            if (noticeBox) noticeBox.classList.add('hidden');
+          } else {
+            if (statusEl) statusEl.textContent = `Yerel Mod • ${result.articles.length} örnek haber`;
+            if (noticeBox) {
+              noticeBox.textContent = result.reason;
+              noticeBox.classList.remove('hidden');
+            }
+          }
+          renderArticlesList();
+          if (result.articles.length > 0) {
+            await selectArticle(result.articles[0]);
+          }
+        };
+
+        bind('btnRefreshFeed', 'click', loadFeed);
+        bind('btnLoadSampleFeed', 'click', async () => {
+          feed.articles = feed.getSampleArticles();
+          renderArticlesList();
+          await selectArticle(feed.articles[0]);
+          StudioUI.toast('Örnek Get4Games haberleri yüklendi.', 'info');
+        });
+        bind('feedSearchInput', 'input', (e) => renderArticlesList(e.target.value));
+
+        bind('importFeedFileInput', 'change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const text = await file.text();
+          let imported = [];
+          if (file.name.endsWith('.json')) {
+            imported = feed.normalizeWpPosts(JSON.parse(text));
+          } else {
+            imported = feed.parseRssXml(text);
+          }
+          if (imported.length > 0) {
+            feed.articles = imported;
+            renderArticlesList();
+            await selectArticle(imported[0]);
+            StudioUI.toast(`${imported.length} haber başarıyla içe aktarıldı!`, 'success');
+          } else {
+            StudioUI.toast('Dosyada geçerli haber bulunamadı.', 'error');
+          }
+        });
+
+        bind('uploadLocalImageInput', 'change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const url = reader.result;
+            if (selectedArticle) {
+              selectedArticle.images = [url, ...(selectedArticle.images || [])];
+              await selectArticle(selectedArticle);
+              StudioUI.toast('Özel görsel eklendi!', 'success');
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+
+        bind('studioSummaryInput', 'input', (e) => {
+          document.getElementById('summaryCharCounter').textContent = `${e.target.value.length} karakter`;
+        });
+
+        bind('btnRunAiSummary', 'click', async () => {
+          if (!selectedArticle) return;
+          StudioUI.toast('Haber analiz ediliyor ve özetleniyor...', 'info');
+          const res = await geminiAI.generateEditorialPackage(selectedArticle);
+          document.getElementById('studioHeadlineInput').value = res.headline;
+          document.getElementById('studioSummaryInput').value = res.summary;
+          document.getElementById('studioCaptionInput').value = res.caption;
+          document.getElementById('summaryCharCounter').textContent = `${res.summary.length} karakter`;
+          document.getElementById('btnApplyTextToStudios').click();
+          StudioUI.toast(res.source === 'gemini' ? 'Gemini AI özeti oluşturuldu!' : 'Türkçe çıkarımsal özet yenilendi!', 'success');
+        });
+
+        bind('btnApplyTextToStudios', 'click', async () => {
+          const headline = document.getElementById('studioHeadlineInput').value.trim();
+          const summary = document.getElementById('studioSummaryInput').value.trim();
+          const category = document.getElementById('studioCategoryInput').value.trim();
+          const sentences = summary.split(/(?<=[.!?])\s+/).filter(Boolean);
+
+          await postEngine.render({ title: headline, summary, category });
+
+          reelsEngine.category = category || 'OYUN HABERİ';
+          reelsEngine.scenes[0].title = headline;
+          reelsEngine.scenes[0].subtitle = sentences[0] || summary;
+          reelsEngine.scenes[1].title = `${category || 'ÖNE ÇIKAN'} ÖZETİ`;
+          reelsEngine.scenes[1].subtitle = summary;
+          reelsEngine.scenes[2].title = 'GET4GAMES.COM';
+          reelsEngine.scenes[2].subtitle = sentences[1] || summary;
+
+          renderReelsScenesUI();
+          reelsEngine.renderFrame(reelsEngine.currentTime);
+          StudioUI.toast('Manşet ve özet Post & Reels stüdyolarına uygulandı!', 'success');
+        });
+
+        bind('btnCopyCaption', 'click', () => {
+          const ta = document.getElementById('studioCaptionInput');
+          if (!ta) return;
+          ta.select();
+          document.execCommand('copy');
+          StudioUI.toast('Paylaşım açıklaması panoya kopyalandı!', 'success');
+        });
+
+        document.querySelectorAll('.slide-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            document.querySelectorAll('.slide-btn').forEach((b) => {
+              b.className = 'slide-btn py-1 rounded-lg bg-studio-800 text-zinc-300 text-xs font-bold';
+            });
+            btn.className = 'slide-btn py-1 rounded-lg bg-indigo-600 text-white text-xs font-extrabold';
+            postEngine.slideIndex = Number(btn.dataset.slide);
+            await postEngine.render();
+          });
+        });
+
+        bind('postAspectSelect', 'change', async (e) => {
+          postEngine.aspect = e.target.value;
+          await postEngine.render();
+        });
+
+        bind('postScoreInput', 'input', async (e) => {
+          postEngine.score = e.target.value;
+          await postEngine.render();
+        });
+
+        if (postEngine.fc) {
+          postEngine.fc.on('selection:created', (e) => {
+            const obj = e.selected?.[0];
+            if (obj && typeof obj.text === 'string') {
+              document.getElementById('postSelectedTextInput').value = obj.text;
+            }
+          });
+          postEngine.fc.on('selection:updated', (e) => {
+            const obj = e.selected?.[0];
+            if (obj && typeof obj.text === 'string') {
+              document.getElementById('postSelectedTextInput').value = obj.text;
+            }
+          });
+        }
+
+        bind('postSelectedTextInput', 'input', (e) => {
+          if (!postEngine.fc) return;
+          const active = postEngine.fc.getActiveObject();
+          if (active && typeof active.text === 'string') {
+            active.set('text', e.target.value);
+            postEngine.fc.renderAll();
+          }
+        });
+
+        bind('btnAddCustomBadge', 'click', () => {
+          if (!postEngine.fc) return;
+          const txt = new fabric.Textbox('GET4GAMES ÖZEL', {
+            left: 120,
+            top: 220,
+            width: 300,
+            fontSize: 28,
+            fontWeight: '800',
+            fill: '#818CF8',
+            backgroundColor: 'rgba(9,9,11,0.88)',
+            padding: 12
+          });
+          postEngine.fc.add(txt);
+          postEngine.fc.setActiveObject(txt);
+          postEngine.fc.renderAll();
+        });
+
+        bind('btnTogglePostAnim', 'click', () => {
+          const active = postEngine.toggleAnimation();
+          document.getElementById('postAnimBtnLabel').textContent = active
+            ? '⏹ Canlı Animasyonu Durdur'
+            : 'Canlı Post Animasyonunu Başlat';
+        });
+
+        bind('btnExportPostPng', 'click', () => postEngine.exportImage('png'));
+        bind('btnExportPostJpg', 'click', () => postEngine.exportImage('jpg'));
+        bind('btnExportAnimatedPostWebm', 'click', () => postEngine.exportAnimatedWebm());
+        bind('btnExportCarouselZip', 'click', () => postEngine.exportCarouselZip());
+
+        bind('reelsAudioModeSelect', 'change', (e) => {
+          reelsEngine.audioMode = e.target.value;
+          if (reelsEngine.isPlaying) reelsEngine.startLiveAudio();
+        });
+
+        bind('reelsCustomAudioInput', 'change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const buf = await file.arrayBuffer();
+          reelsEngine.customAudioBuffer = await ctx.decodeAudioData(buf);
+          reelsEngine.audioMode = 'custom';
+          document.getElementById('reelsAudioModeSelect').value = 'custom';
+          document.getElementById('customAudioFileName').textContent = `🎵 ${file.name}`;
+          StudioUI.toast('Özel ses dosyası yüklendi!', 'success');
+        });
+
+        bind('btnReelsPlayPause', 'click', () => {
+          const playing = reelsEngine.togglePlay();
+          document.getElementById('reelsPlayIcon').textContent = playing ? '⏸' : '🔊';
+          document.getElementById('reelsPlayText').textContent = playing ? 'Duraklat' : 'Sesli Oynat';
+        });
+
+        bind('btnReelsRestart', 'click', () => reelsEngine.restart());
+        bind('btnExportReelsMp4', 'click', () => reelsEngine.exportMp4());
+        bind('btnExportReelsWebm', 'click', () => reelsEngine.exportWebm());
+
+        // Yerel Proje Kaydetme & Modal Yönetimi
+        const refreshSavedProjectsUI = async () => {
+          const list = document.getElementById('savedProjectsList');
+          if (!list) return;
+          const items = await db.getAll();
+          list.innerHTML = items.length === 0
+            ? '<p class="text-xs text-zinc-400 text-center py-6">Henüz kaydedilmiş yerel proje bulunmuyor.</p>'
+            : '';
+
+          items.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'p-3 rounded-xl bg-studio-950 border border-zinc-800 flex items-center justify-between gap-3';
+            row.innerHTML = `
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">${StudioUI.escapeHtml(item.title)}</div>
+                <div class="text-[10px] text-zinc-400">${item.type.toUpperCase()} • ${new Date(item.updatedAt).toLocaleString('tr-TR')}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" class="load-proj-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">Yükle</button>
+                <button type="button" class="del-proj-btn px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">Sil</button>
+              </div>
+            `;
+            row.querySelector('.load-proj-btn').addEventListener('click', async () => {
+              document.getElementById('studioHeadlineInput').value = item.title;
+              document.getElementById('studioSummaryInput').value = item.summary || '';
+              if (item.type === 'post') {
+                switchMode('post');
+                postEngine.template = item.template || 'editorial';
+                postEngine.aspect = item.aspect || '4:5';
+                renderPostTemplatesUI();
+                await postEngine.render({ title: item.title, summary: item.summary, imageUrl: item.imageUrl });
+              } else {
+                switchMode('reels');
+                if (item.scenes) reelsEngine.scenes = item.scenes;
+                renderReelsScenesUI();
+                await reelsEngine.preloadSceneImages();
+              }
+              document.getElementById('projectsModal').classList.add('hidden');
+              StudioUI.toast('Proje yüklendi!', 'success');
+            });
+            row.querySelector('.del-proj-btn').addEventListener('click', async () => {
+              await db.remove(item.id);
+              refreshSavedProjectsUI();
+            });
+            list.appendChild(row);
+          });
+        };
+
+        bind('btnSavePostProject', 'click', async () => {
+          await db.save({
+            id: `post-${Date.now()}`,
+            type: 'post',
+            title: document.getElementById('studioHeadlineInput').value,
+            summary: document.getElementById('studioSummaryInput').value,
+            template: postEngine.template,
+            aspect: postEngine.aspect,
+            imageUrl: postEngine.currentData.imageUrl
+          });
+          StudioUI.toast('Post projesi IndexedDB veritabanına kaydedildi!', 'success');
+        });
+
+        bind('btnSaveReelsProject', 'click', async () => {
+          await db.save({
+            id: `reels-${Date.now()}`,
+            type: 'reels',
+            title: document.getElementById('studioHeadlineInput').value,
+            summary: document.getElementById('studioSummaryInput').value,
+            scenes: reelsEngine.scenes.map(({ id, duration, title, subtitle, imageUrl }) => ({ id, duration, title, subtitle, imageUrl }))
+          });
+          StudioUI.toast('Reels projesi IndexedDB veritabanına kaydedildi!', 'success');
+        });
+
+        bind('btnOpenProjects', 'click', async () => {
+          await refreshSavedProjectsUI();
+          document.getElementById('projectsModal').classList.remove('hidden');
+        });
+        bind('btnCloseProjectsModal', 'click', () => document.getElementById('projectsModal').classList.add('hidden'));
+
+        bind('btnExportAllProjectsJson', 'click', async () => {
+          const all = await db.getAll();
+          StudioUI.downloadBlob(new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' }), `get4games-projeler-${Date.now()}.json`);
+        });
+
+        bind('importProjectsJsonInput', 'change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const items = JSON.parse(await file.text());
+          if (Array.isArray(items)) {
+            for (const p of items) await db.save(p);
+            await refreshSavedProjectsUI();
+            StudioUI.toast(`${items.length} proje içe aktarıldı!`, 'success');
+          }
+        });
+
+        bind('btnOpenAiModal', 'click', () => {
+          document.getElementById('geminiApiKeyInput').value = geminiAI.getApiKey();
+          document.getElementById('aiSettingsModal').classList.remove('hidden');
+        });
+        bind('btnCloseAiModal', 'click', () => document.getElementById('aiSettingsModal').classList.add('hidden'));
+        bind('btnSaveGeminiKey', 'click', () => {
+          geminiAI.setApiKey(document.getElementById('geminiApiKeyInput').value);
+          document.getElementById('aiSettingsModal').classList.add('hidden');
+          StudioUI.toast('Gemini API anahtarı yalnızca tarayıcınıza kaydedildi.', 'success');
+        });
+        bind('btnClearGeminiKey', 'click', () => {
+          geminiAI.setApiKey('');
+          document.getElementById('geminiApiKeyInput').value = '';
+          StudioUI.toast('API anahtarı temizlendi.', 'info');
+        });
+
+        bind('btnDownloadRepoZip', 'click', exportGitHubRepoPackage);
+
+        window.addEventListener('resize', () => postEngine.fitCanvasToStage());
+
+        await loadFeed();
+      } catch (err) {
+        console.error('Stüdyo başlatma hatası:', err);
+        StudioUI.toast(`Stüdyo hatası: ${err.message}`, 'error');
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootStudio);
+    } else {
+      bootStudio();
+    }
+  </script>
+</body>
+</html>
