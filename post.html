@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Get4Games AI Reels Studio — Üretken AI Tasarım, Animasyonlu Geometri &amp; Sesli Video</title>
+  <title>Get4Games AI Reels Studio — Üretken AI Tasarım, Sahne Bazlı AI Metin &amp; Sesli Video</title>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -115,10 +115,10 @@
               Get4Games <span class="text-zinc-400 font-semibold">AI Reels Studio</span>
             </h1>
             <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-violet-500/15 text-violet-300 border border-violet-500/30">
-              TAM ÜRETKEN AI TASARIM • ANİMASYONLU GEOMETRİ &amp; SESLİ REELS
+              SAHNE BAZLI AI BAŞLIK &amp; ÖZET • ANİMASYONLU GEOMETRİ &amp; SESLİ REELS
             </span>
           </div>
-          <p class="text-[10px] sm:text-[11px] text-zinc-400 truncate">Sıfırdan AI Sahne &amp; Vektör Geometri Üretimi • Özel Logo Intro/Outro • MP4 / WebM</p>
+          <p class="text-[10px] sm:text-[11px] text-zinc-400 truncate">Her Sahneye Özel AI Başlık &amp; Özet • Sıfırdan Vektör Geometri • Özel Logo Intro/Outro</p>
         </div>
       </div>
 
@@ -208,16 +208,16 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2 min-w-0">
             <span class="px-2 py-0.5 rounded-md bg-violet-600 text-white text-[10px] font-extrabold uppercase tracking-wide shrink-0">Üretken AI</span>
-            <h2 class="text-xs sm:text-sm font-extrabold text-white truncate">AI Video Tasarım Motoru, Manşet &amp; Gerçek Haber Özeti</h2>
+            <h2 class="text-xs sm:text-sm font-extrabold text-white truncate">AI Video Tasarım Motoru, Manşet &amp; Sahne Bazlı Özet</h2>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
             <button id="btnAiDesignStudio" type="button" class="flex-1 sm:flex-initial justify-center px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-extrabold flex items-center gap-1.5 transition shadow-lg shadow-violet-600/25">
               <span>🎨</span>
               <span>Yeni AI Tasarımı Üret</span>
             </button>
-            <button id="btnRunAiSummary" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center gap-1.5 transition">
+            <button id="btnRunAiSummary" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center gap-1.5 transition" title="Tüm sahnelere birbirinden farklı AI başlık ve özet yazar">
               <span>✨</span>
-              <span>AI Özet</span>
+              <span>AI Sahne &amp; Özet Yaz</span>
             </button>
             <button id="btnApplyTextToStudios" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white text-xs font-bold transition">
               ✓ Sahneleri Güncelle
@@ -259,7 +259,7 @@
 
           <div class="md:col-span-7 flex flex-col min-w-0">
             <div class="flex items-center justify-between mb-1">
-              <label class="text-[10px] font-bold uppercase text-zinc-400 truncate">Gerçek Haber Özeti (Videodaki Sahne Kartlarına Otomatik Sığdırılır)</label>
+              <label class="text-[10px] font-bold uppercase text-zinc-400 truncate">Genel Haber Özeti (Her Sahneye Özel Başlık &amp; Özet AI Tarafından Üretilir)</label>
               <span id="summaryCharCounter" class="text-[10px] text-zinc-400 font-mono shrink-0 ml-2">0 karakter</span>
             </div>
             <textarea id="studioSummaryInput" rows="3" class="flex-1 w-full px-3 py-1.5 rounded-xl bg-studio-950 border border-zinc-800 text-xs text-zinc-100 leading-relaxed focus:outline-none focus:border-violet-500 resize-none" placeholder="Haber özeti burada oluşturulur..."></textarea>
@@ -432,13 +432,19 @@
             </div>
           </div>
 
-          <!-- 3. Sahne Zaman Çizelgesi (3 Sahne) -->
+          <!-- 3. Sahne Zaman Çizelgesi (3 Sahne — Her Sahneye Özel AI Başlık & Özet) -->
           <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">3. Video Sahneleri (Başlık, Özet &amp; Görsel)</h3>
-              <span id="reelsTotalDurationBadge" class="text-[11px] font-mono font-bold text-violet-400">Toplam: 16.5 sn</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">3. Video Sahneleri (Sahneye Özel AI Başlık &amp; Özet)</h3>
+              <div class="flex items-center gap-2">
+                <button id="btnAiWriteAllScenes" type="button" class="px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/40 text-violet-200 text-[10px] font-extrabold transition flex items-center gap-1">
+                  <span>✨</span>
+                  <span>Tüm Sahnelere AI Yaz</span>
+                </button>
+                <span id="reelsTotalDurationBadge" class="text-[11px] font-mono font-bold text-violet-400">Toplam: 16.5 sn</span>
+              </div>
             </div>
-            <div id="reelsScenesList" class="flex flex-col gap-1.5 max-h-[250px] overflow-y-auto pr-1">
+            <div id="reelsScenesList" class="flex flex-col gap-1.5 max-h-[290px] overflow-y-auto pr-1">
               <!-- JS ile doldurulur -->
             </div>
           </div>
@@ -538,7 +544,7 @@
         <button id="btnCloseAiModal" type="button" class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-bold">✕</button>
       </div>
       <p class="text-xs text-zinc-300 leading-relaxed">
-        Güvenlik gereği GitHub deposunda hiçbir API anahtarı saklanmaz. İsteğe bağlı olarak kendi Google Gemini API anahtarınızı tarayıcınızın yerel belleğine (<code class="text-violet-400">localStorage</code>) kaydedebilirsiniz. Anahtar girilmezse yerleşik <strong>Üretken Prosedürel AI Tasarım Motoru</strong> sıfırdan renk harmonisi, animasyonlu geometriler ve sahne yerleşimi üretmeye devam eder.
+        Güvenlik gereği GitHub deposunda hiçbir API anahtarı saklanmaz. İsteğe bağlı olarak kendi Google Gemini API anahtarınızı tarayıcınızın yerel belleğine (<code class="text-violet-400">localStorage</code>) kaydedebilirsiniz. Anahtar girilmezse yerleşik <strong>Sahne Bazlı Üretken AI Motoru</strong> her sahneye özel başlık, özet ve animasyonlu geometri üretmeye devam eder.
       </p>
       <div>
         <label class="block text-[11px] font-bold text-zinc-400 mb-1">Gemini API Anahtarı (İsteğe Bağlı)</label>
@@ -862,7 +868,7 @@
     }
 
     /**
-     * 2. ÜRETKEN AI TASARIM SENTEZLEYİCİ & GEMINI AI ÖZET MOTORU
+     * 2. ÜRETKEN AI TASARIM SENTEZLEYİCİ & SAHNE BAZLI BAŞLIK/ÖZET MOTORU
      */
     class GeminiStudioAI {
       getApiKey() {
@@ -876,14 +882,56 @@
         } catch {}
       }
 
-      extractiveSummarize(article) {
+      deriveSceneHeadlineFromSentence(sentence, article, sceneIndex, variantSeed = 0) {
+        const clean = String(sentence || '').trim();
+        const cat = String(article?.category || 'OYUN HABERİ').toUpperCase();
+
+        if (sceneIndex === 0) {
+          const baseTitle = String(article?.title || 'Günün Öne Çıkan Oyunu').trim();
+          return baseTitle.length > 68 ? baseTitle.slice(0, 65).trim() + '...' : baseTitle;
+        }
+
+        // Cümle içeriğinden tematik sahne başlığı çıkar
+        const numMatch = clean.match(/(%\s*\d+|\d+\s*%|yüzde\s*\d+|\d+\s*kat|\d+\s*fps|\d{4})/i);
+        const techMatch = /(unreal|nanite|lumen|rtx|dlss|grafik|teknik|motor|harita|atmosfer|ışıklandırma)/i.test(clean);
+        const dealMatch = /(indirim|kampanya|ücretsiz|bedava|fırsat|fiyat|steam|epic)/i.test(clean);
+        const esportMatch = /(turnuva|rekabetçi|sezon|yama|dengeleme|ajan|harita|takım|şampiyona)/i.test(clean);
+        const releaseMatch = /(çıkış|tarih|yayın|konsol|pc|ps5|xbox|hafta|pazartesi|yakında|duyur)/i.test(clean);
+
+        const roleTitlesScene2 = [
+          numMatch ? `ÖNE ÇIKAN RAKAM: ${numMatch[0].toUpperCase()}` : null,
+          techMatch ? 'TEKNİK DETAYLAR & ATMOSFER' : null,
+          dealMatch ? 'KAMPANYA & FIRSAT DETAYLARI' : null,
+          esportMatch ? 'OYNANIŞ & SEZON YENİLİKLERİ' : null,
+          'ÖNE ÇIKAN YENİLİKLER'
+        ].filter(Boolean);
+
+        const roleTitlesScene3 = [
+          releaseMatch ? 'ÇIKIŞ & ERİŞİM DETAYLARI' : null,
+          dealMatch ? 'KAMPANYA NE ZAMANA KADAR?' : null,
+          esportMatch ? 'REKABETÇİ ARENAYA ETKİSİ' : null,
+          'OYUNCULARI NELER BEKLİYOR?'
+        ].filter(Boolean);
+
+        const pool = sceneIndex === 1 ? roleTitlesScene2 : roleTitlesScene3;
+        const pickedHeader = pool[variantSeed % pool.length];
+
+        // Başlığın başına oyunun kısa adını ekle (varsa)
+        const shortSubject = String(article?.title || '').split(/[:\-–|]/)[0].trim();
+        if (shortSubject.length >= 4 && shortSubject.length <= 24 && !pickedHeader.toLowerCase().includes(shortSubject.toLowerCase())) {
+          return `${shortSubject}: ${pickedHeader}`.slice(0, 64);
+        }
+        return `${cat} • ${pickedHeader}`.slice(0, 64);
+      }
+
+      extractiveSummarize(article, variantSeed = 0) {
         const title = article.title || '';
         const fullText = article.fullText || article.excerpt || '';
         const cleanSentences = fullText
           .replace(/\s+/g, ' ')
           .split(/(?<=[.!?])\s+/)
           .map((s) => s.trim())
-          .filter((s) => s.length >= 28 && s.length <= 240);
+          .filter((s) => s.length >= 24 && s.length <= 260);
 
         const titleWords = title
           .toLowerCase()
@@ -897,45 +945,127 @@
           for (const w of titleWords) {
             if (lower.includes(w)) score += 2;
           }
-          if (/\d{4}|türkçe|çıkış|güncelleme|oyun|fragman|yeni|ücretsiz|pc|ps5|xbox/i.test(lower)) {
+          if (/\d{4}|türkçe|çıkış|güncelleme|oyun|fragman|yeni|ücretsiz|pc|ps5|xbox|indirim|harita|teknik/i.test(lower)) {
             score += 1.5;
           }
           return { sentence, score, idx };
         });
 
         scored.sort((a, b) => b.score - a.score);
-        const picked = scored.slice(0, 2).sort((a, b) => a.idx - b.idx).map((x) => x.sentence);
-        const summary = picked.length > 0
-          ? picked.join(' ')
-          : (fullText.slice(0, 210).trim() + (fullText.length > 210 ? '...' : ''));
+        const topSentences = scored.slice(0, 4).sort((a, b) => a.idx - b.idx).map((x) => x.sentence);
 
-        const scene3Text = scored[2]?.sentence || `Detayların tamamı ve incelemeler şimdi Get4Games.com'da yayında!`;
+        const s1Text = topSentences[0] || (fullText.slice(0, 175).trim() + (fullText.length > 175 ? '...' : ''));
+        const s2Text = topSentences[1] || cleanSentences[1] || `Haberin öne çıkan teknik ve oynanış detayları ${article.category || 'oyun'} gündeminde büyük yankı uyandırdı.`;
+        const s3Text = topSentences[2] || cleanSentences[2] || `Tüm gelişmeler, incelemeler ve oyuncu yorumları şimdi Get4Games.com'da yayında!`;
+
+        const summary = [s1Text, s2Text].filter(Boolean).join(' ');
         const tagCat = (article.category || 'OyunHaberleri').replace(/\s+/g, '');
 
+        const scenes = [
+          {
+            title: this.deriveSceneHeadlineFromSentence(s1Text, article, 0, variantSeed),
+            subtitle: s1Text
+          },
+          {
+            title: this.deriveSceneHeadlineFromSentence(s2Text, article, 1, variantSeed),
+            subtitle: s2Text
+          },
+          {
+            title: this.deriveSceneHeadlineFromSentence(s3Text, article, 2, variantSeed),
+            subtitle: s3Text
+          }
+        ];
+
         return {
-          headline: title,
+          headline: scenes[0].title,
           summary,
           caption: `🎬 ${title}\n\n${summary}\n\n🔗 Tüm detaylar Get4Games.com'da!\n#Get4Games #${tagCat} #OyunHaberleri #Reels`,
-          scenes: [
-            { title: title, subtitle: summary },
-            { title: `${article.category || 'ÖNE ÇIKAN DETAY'}`, subtitle: summary },
-            { title: 'GET4GAMES.COM', subtitle: scene3Text }
-          ]
+          scenes
         };
       }
 
-      async generateEditorialPackage(article) {
-        const fallback = this.extractiveSummarize(article);
+      async generateSingleSceneContent(article, sceneIndex, allScenes = [], variantSeed = 1) {
+        const fallbackPkg = this.extractiveSummarize(article, variantSeed);
+        const fallbackScene = fallbackPkg.scenes[sceneIndex] || {
+          title: article.title,
+          subtitle: article.excerpt || article.fullText?.slice(0, 160) || ''
+        };
+
+        const apiKey = this.getApiKey();
+        if (!apiKey) {
+          return { ...fallbackScene, source: 'extractive' };
+        }
+
+        const sceneRoles = [
+          'Sahne 1 (Açılış Kancası): İzleyiciyi ilk saniyede yakalayan vurucu ana haber manşeti ve temel gelişme.',
+          'Sahne 2 (Detay & Özellik): Haberdeki teknik detayları, sayıları, oynanış yeniliklerini veya öne çıkan özellikleri anlatan farklı başlık ve özet.',
+          'Sahne 3 (Sonuç & Oyuncu Etkisi): Çıkış tarihi, platform bilgisi, kampanya süresi veya oyuncular için anlamını özetleyen kapanış sahnesi.'
+        ];
+        const otherScenesSummary = allScenes
+          .map((s, i) => (i !== sceneIndex ? `Sahne ${i + 1}: "${s.title}" - "${s.subtitle}"` : ''))
+          .filter(Boolean)
+          .join('\n');
+
+        try {
+          const prompt = `Sen Get4Games.com oyun medyası kıdemli Reels video editörüsün.
+Aşağıdaki oyun haberi için YALNIZCA **Sahne ${sceneIndex + 1}** adına özgün bir Türkçe başlık ve özet yaz.
+Rol: ${sceneRoles[sceneIndex] || sceneRoles[1]}
+
+Diğer sahnelerle KESİNLİKLE aynı cümleleri veya başlığı tekrar etme:
+${otherScenesSummary}
+
+YALNIZCA geçerli JSON döndür:
+{
+  "title": "Bu sahneye özel çarpıcı kısa başlık (maksimum 54 karakter)",
+  "subtitle": "Bu sahneye özel 1-2 tam cümlelik net haber özeti (maksimum 165 karakter)"
+}
+
+Haber Başlığı: ${article.title}
+Kategori: ${article.category}
+Haber Tam Metni: ${(article.fullText || article.excerpt || '').slice(0, 3500)}`;
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.65 }
+            })
+          });
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+
+          if (parsed?.title && parsed?.subtitle) {
+            return {
+              title: String(parsed.title).trim(),
+              subtitle: String(parsed.subtitle).trim(),
+              source: 'gemini'
+            };
+          }
+        } catch (err) {
+          console.warn('Tekil sahne Gemini AI yedek motora geçti:', err);
+        }
+
+        return { ...fallbackScene, source: 'extractive' };
+      }
+
+      async generateEditorialPackage(article, variantSeed = 0) {
+        const fallback = this.extractiveSummarize(article, variantSeed);
         const apiKey = this.getApiKey();
         if (!apiKey) return { ...fallback, source: 'extractive' };
 
         try {
-          const prompt = `Sen Get4Games.com oyun medyası kıdemli editörüsün. Aşağıdaki oyun haberini analiz et ve YALNIZCA geçerli JSON döndür.
+          const prompt = `Sen Get4Games.com oyun medyası kıdemli editörüsün. Aşağıdaki oyun haberini analiz et ve 3 sahneli dikey Reels videosu için YALNIZCA geçerli JSON döndür.
 Kurallar:
-- "headline": Dikey Reels videosuna sığacak vurucu Türkçe manşet (maksimum 68 karakter).
+- "headline": Video ana manşeti (maksimum 64 karakter).
 - "summary": Haberin tamamını kapsayan, yarım kalmayan 2 tam cümlelik gerçek Türkçe haber özeti (maksimum 210 karakter).
 - "caption": Instagram Reels paylaşım açıklaması ve ilgili Türkçe oyun hashtag'leri.
-- "scenes": 3 adet kısa sahne metni dizisi [{ "title": "...", "subtitle": "..." }].
+- "scenes": Tam 3 adet sahne nesnesi [{ "title": "...", "subtitle": "..." }]. HER SAHNE BİRBİRİNDEN FARKLI BAŞLIK VE ÖZETE SAHİP OLMALIDIR:
+  1. Sahne: Ana haber kancası (başlık max 54 kr, özet 1-2 cümle max 165 kr)
+  2. Sahne: Teknik detaylar, oynanış veya kampanya özellikleri (farklı başlık max 54 kr, farklı özet max 165 kr)
+  3. Sahne: Çıkış tarihi, platformlar veya oyunculara etkisi (farklı başlık max 54 kr, farklı özet max 165 kr)
 
 Haber Başlığı: ${article.title}
 Kategori: ${article.category}
@@ -946,7 +1076,7 @@ Haber Metni: ${(article.fullText || article.excerpt || '').slice(0, 3500)}`;
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.5 }
             })
           });
 
@@ -956,11 +1086,18 @@ Haber Metni: ${(article.fullText || article.excerpt || '').slice(0, 3500)}`;
           const parsed = JSON.parse(rawText);
 
           if (parsed?.headline && parsed?.summary) {
+            const parsedScenes = Array.isArray(parsed.scenes) && parsed.scenes.length >= 3
+              ? parsed.scenes.slice(0, 3).map((s, idx) => ({
+                  title: String(s?.title || fallback.scenes[idx].title).trim(),
+                  subtitle: String(s?.subtitle || fallback.scenes[idx].subtitle).trim()
+                }))
+              : fallback.scenes;
+
             return {
               headline: String(parsed.headline).trim(),
               summary: String(parsed.summary).trim(),
               caption: String(parsed.caption || fallback.caption).trim(),
-              scenes: Array.isArray(parsed.scenes) && parsed.scenes.length >= 3 ? parsed.scenes.slice(0, 3) : fallback.scenes,
+              scenes: parsedScenes,
               source: 'gemini'
             };
           }
@@ -1109,7 +1246,7 @@ Haber Metni: ${(article.fullText || article.excerpt || '').slice(0, 3500)}`;
         if (!apiKey) return baseBlueprint;
 
         try {
-          const prompt = `Sen Get4Games.com için sıfırdan özgün dikey Reels video sahne tasarımı üreten Üretken AI Hareket Tasarımcısısın.
+          const prompt = `Sen Get4Games.com için sıfırdan özgün dikey Reels video sahne tasarımı üreten Üretken AI Hareket Tasarımcısısısın.
 Hazır şablon seçme; haberin ruhuna göre YALNIZCA aşağıdaki JSON yapısında #RRGGBB HEX renkler ve animasyonlu geometri seçimi üret (Tohum: ${seed}):
 {
   "designName": "Kısa özgün tasarım adı",
@@ -1229,7 +1366,7 @@ Kategori: ${article.category}
             date: 'Bugün',
             link: 'https://get4games.com',
             excerpt: 'Rockstar Games cephesinden sızan teknik raporlar, dinamik hava olayları ve yapay zeka trafik yoğunluğunun yeni nesil konsollarda sınırları zorlayacağını gösteriyor.',
-            fullText: 'Rockstar Games cephesinden paylaşılan yeni geliştirici notları, Vice City haritasının önceki yapımlara kıyasla iki kat daha fazla iç mekan etkileşimi sunacağını doğruladı. Oyuncular şehir genelindeki dinamik hava değişimlerini ve gelişmiş yapay zeka tepkilerini doğrudan deneyimleyebilecek.',
+            fullText: 'Rockstar Games cephesinden paylaşılan yeni geliştirici notları, Vice City haritasının önceki yapımlara kıyasla iki kat daha fazla iç mekan etkileşimi sunacağını doğruladı. Oyuncular şehir genelindeki dinamik hava değişimlerini ve gelişmiş yapay zeka tepkilerini doğrudan deneyimleyebilecek. Yapımın yeni nesil konsollar için 60 FPS performans moduyla çıkış yapması bekleniyor.',
             images: []
           },
           {
@@ -1239,7 +1376,7 @@ Kategori: ${article.category}
             date: 'Bugün',
             link: 'https://get4games.com',
             excerpt: 'CD Projekt Red, Ciri odaklı yeni destanın Nanite ve Lumen teknolojileriyle güçlendirilen kuzey krallıkları atmosferini ilk kez sergiledi.',
-            fullText: 'CD Projekt Red tarafından yayınlanan yeni teknik sunum, Ciri merkezli yeni üçlemenin açık dünya tasarımında ışıklandırma ve bitki örtüsü yoğunluğunu üst seviyeye taşıdığını gösteriyor. Stüdyo, hikaye odaklı yan görevlerin ana senaryoyu doğrudan şekillendireceğini vurguladı.',
+            fullText: 'CD Projekt Red tarafından yayınlanan yeni teknik sunum, Ciri merkezli yeni üçlemenin açık dünya tasarımında ışıklandırma ve bitki örtüsü yoğunluğunu üst seviyeye taşıdığını gösteriyor. Stüdyo, hikaye odaklı yan görevlerin ana senaryoyu doğrudan şekillendireceğini vurguladı. Nanite ve Lumen teknolojileri sayesinde kare hızı düşüşü olmadan sinematik sahneler sunuluyor.',
             images: []
           },
           {
@@ -1249,7 +1386,7 @@ Kategori: ${article.category}
             date: 'Dün',
             link: 'https://get4games.com',
             excerpt: 'Baldur’s Gate 3, Cyberpunk 2077 ve Elden Ring başta olmak üzere yılın en çok oynanan rol yapma oyunları özel kampanya listesine girdi.',
-            fullText: 'Steam üzerinde başlayan büyük hafta sonu kampanyası kapsamında ödüllü rol yapma ve aksiyon yapımlarında yüzde 80’e varan indirimler oyuncularla buluştu. Kampanya Pazartesi akşamına kadar tüm bölgelerde geçerli olacak.',
+            fullText: 'Steam üzerinde başlayan büyük hafta sonu kampanyası kapsamında ödüllü rol yapma ve aksiyon yapımlarında yüzde 80’e varan indirimler oyuncularla buluştu. Listede genişleme paketleri ve özel dijital sürümler de ekstra avantajlı fiyatlarla yer alıyor. Kampanya Pazartesi akşamına kadar tüm bölgelerde geçerli olacak.',
             images: []
           },
           {
@@ -1259,7 +1396,7 @@ Kategori: ${article.category}
             date: 'Dün',
             link: 'https://get4games.com',
             excerpt: 'Riot Games rekabetçi sezon yamasıyla birlikte kontrol uzmanı ajan yeteneklerini dengeledi ve dereceli harita havuzunu yeniledi.',
-            fullText: 'Riot Games tarafından yayınlanan yeni sezon güncellemesi, rekabetçi maçlarda takım koordinasyonunu artıran yetenek dengelemeleri getiriyor. Yeni kontrol uzmanı ajan ise turnuva kurallarına önümüzdeki hafta dahil edilecek.',
+            fullText: 'Riot Games tarafından yayınlanan yeni sezon güncellemesi, rekabetçi maçlarda takım koordinasyonunu artıran yetenek dengelemeleri getiriyor. Harita rotasyonunda yapılan değişiklikler savunma ve saldırı stratejilerini baştan aşağı yeniliyor. Yeni kontrol uzmanı ajan ise turnuva kurallarına önümüzdeki hafta dahil edilecek.',
             images: []
           }
         ];
@@ -1473,7 +1610,7 @@ Kategori: ${article.category}
         this.scenes = [
           { id: 0, duration: 4, title: 'Get4Games AI Reels Stüdyosu', subtitle: 'Yapay zeka tarafından oluşturulan haber özeti, animasyonlu geometrik grafikler ve ses motoru.', imageUrl: '', loadedImg: null },
           { id: 1, duration: 4, title: 'ÖNE ÇIKAN DETAYLAR', subtitle: 'Haber metnindeki tüm görseller ve manşetler dikey sahnelere otomatik uyarlanır.', imageUrl: '', loadedImg: null },
-          { id: 2, duration: 4, title: 'GET4GAMES.COM', subtitle: 'Oyun dünyasından en sıcak gelişmeler ve incelemeler için Get4Games’i takip edin!', imageUrl: '', loadedImg: null }
+          { id: 2, duration: 4, title: 'OYUNCULARI NELER BEKLİYOR?', subtitle: 'Oyun dünyasından en sıcak gelişmeler ve incelemeler için Get4Games’i takip edin!', imageUrl: '', loadedImg: null }
         ];
       }
 
@@ -2741,7 +2878,7 @@ Kategori: ${article.category}
       root.file('index.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML);
       root.file('.nojekyll', '');
       root.file('.gitignore', 'node_modules/\n.env\n.env.local\n.DS_Store\n*.log\n');
-      root.file('README.md', '# Get4Games AI Reels Studio\n\nTam Üretken AI Tasarım Motoru, Özel Logo Destekli Intro/Outro, Animasyonlu Geometri & Sesli Reels video stüdyosu.\n');
+      root.file('README.md', '# Get4Games AI Reels Studio\n\nSahne bazlı AI başlık & özet üretimi, Tam Üretken AI Tasarım Motoru, Özel Logo Destekli Intro/Outro, Animasyonlu Geometri & Sesli Reels video stüdyosu.\n');
       root.folder('.github/workflows').file('deploy.yml', `name: Deploy to GitHub Pages
 on:
   push:
@@ -2791,6 +2928,7 @@ jobs:
 
         let selectedArticle = null;
         let aiDesignSeed = 1;
+        let aiTextSeed = 0;
 
         const codecBanner = document.getElementById('codecSupportBanner');
         if (codecBanner) {
@@ -3020,6 +3158,48 @@ jobs:
           bind(id, 'input', syncIntroOutroFromUI);
         });
 
+        const jumpToSceneInPreview = (sceneIdx) => {
+          const segments = reelsEngine.getTimelineSegments();
+          let acc = 0;
+          for (const seg of segments) {
+            if (seg.type === 'scene' && seg.sceneIndex === sceneIdx) {
+              reelsEngine.currentTime = acc + 0.45;
+              reelsEngine.renderFrame(reelsEngine.currentTime);
+              return;
+            }
+            acc += Number(seg.duration) || 0;
+          }
+        };
+
+        const writeSingleSceneWithAI = async (sceneIdx) => {
+          if (!selectedArticle) {
+            StudioUI.toast('Önce sol listeden bir haber seçin.', 'info');
+            return;
+          }
+          aiTextSeed++;
+          reelsEngine.activeSceneIdx = sceneIdx;
+          StudioUI.toast(`✨ Sahne ${sceneIdx + 1} için özgün başlık ve özet yazılıyor...`, 'info');
+
+          const res = await geminiAI.generateSingleSceneContent(
+            selectedArticle,
+            sceneIdx,
+            reelsEngine.scenes,
+            aiTextSeed
+          );
+
+          reelsEngine.scenes[sceneIdx].title = res.title;
+          reelsEngine.scenes[sceneIdx].subtitle = res.subtitle;
+
+          if (sceneIdx === 0) {
+            document.getElementById('studioHeadlineInput').value = res.title;
+            reelsEngine.intro.headline = res.title;
+          }
+
+          renderReelsScenesUI();
+          jumpToSceneInPreview(sceneIdx);
+          StudioUI.toast(`✅ Sahne ${sceneIdx + 1} başlığı ve özeti AI ile güncellendi!`, 'success');
+        };
+
         const renderReelsScenesUI = () => {
           const list = document.getElementById('reelsScenesList');
           if (!list) return;
@@ -3027,26 +3207,45 @@ jobs:
           const totalBadge = document.getElementById('reelsTotalDurationBadge');
           if (totalBadge) totalBadge.textContent = `Toplam: ${reelsEngine.getTotalDuration().toFixed(1)} sn`;
 
+          const roleBadges = ['Ana Kanca', 'Detay & Özellik', 'Sonuç & Etki'];
+
           reelsEngine.scenes.forEach((sc, idx) => {
             const isSelected = reelsEngine.activeSceneIdx === idx;
             const card = document.createElement('div');
-            card.className = `p-2 rounded-xl border transition cursor-pointer ${isSelected ? 'bg-violet-500/10 border-violet-500' : 'bg-studio-950 border-zinc-800 hover:border-zinc-700'}`;
+            card.className = `p-2.5 rounded-xl border transition cursor-pointer ${isSelected ? 'bg-violet-500/10 border-violet-500' : 'bg-studio-950 border-zinc-800 hover:border-zinc-700'}`;
             card.innerHTML = `
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="text-[11px] font-extrabold ${isSelected ? 'text-violet-400' : 'text-white'}">Sahne ${idx + 1}</span>
-                <div class="flex items-center gap-1">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[11px] font-extrabold ${isSelected ? 'text-violet-400' : 'text-white'}">Sahne ${idx + 1}</span>
+                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-semibold truncate">${roleBadges[idx] || 'Sahne'}</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-sidx="${idx}" class="ai-write-scene-btn px-2 py-0.5 rounded-md bg-violet-600/25 hover:bg-violet-600/40 border border-violet-500/40 text-violet-200 text-[10px] font-extrabold transition flex items-center gap-1" title="AI ile bu sahneye özel başlık ve özet yaz">
+                    <span>✨</span>
+                    <span>AI Yaz</span>
+                  </button>
                   <label class="text-[10px] text-zinc-400">Süre:</label>
                   <input type="number" min="2" max="15" value="${sc.duration}" data-sidx="${idx}" class="scene-dur-input w-11 px-1 py-0.5 rounded bg-studio-900 border border-zinc-700 text-[11px] text-white text-center" />
                 </div>
               </div>
-              <input type="text" value="${StudioUI.escapeHtml(sc.title)}" data-sidx="${idx}" class="scene-title-input w-full px-2 py-1 rounded-lg bg-studio-900 border border-zinc-800 text-xs font-bold text-white mb-1" />
-              <textarea rows="2" data-sidx="${idx}" class="scene-sub-input w-full px-2 py-1 rounded-lg bg-studio-900 border border-zinc-800 text-[11px] text-zinc-300 resize-none">${StudioUI.escapeHtml(sc.subtitle)}</textarea>
+              <input type="text" value="${StudioUI.escapeHtml(sc.title)}" data-sidx="${idx}" placeholder="Sahne ${idx + 1} başlığı..." class="scene-title-input w-full px-2 py-1 rounded-lg bg-studio-900 border border-zinc-800 text-xs font-bold text-white mb-1 focus:outline-none focus:border-violet-500" />
+              <textarea rows="2" data-sidx="${idx}" placeholder="Sahne ${idx + 1} özeti..." class="scene-sub-input w-full px-2 py-1 rounded-lg bg-studio-900 border border-zinc-800 text-[11px] text-zinc-300 resize-none focus:outline-none focus:border-violet-500">${StudioUI.escapeHtml(sc.subtitle)}</textarea>
             `;
-            card.addEventListener('click', () => {
+            card.addEventListener('click', (e) => {
+              if (e.target.closest('button, input, textarea')) return;
               reelsEngine.activeSceneIdx = idx;
               renderReelsScenesUI();
+              jumpToSceneInPreview(idx);
             });
             list.appendChild(card);
+          });
+
+          list.querySelectorAll('.ai-write-scene-btn').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const i = Number(btn.dataset.sidx);
+              writeSingleSceneWithAI(i);
+            });
           });
 
           list.querySelectorAll('.scene-dur-input').forEach((inp) => {
@@ -3091,6 +3290,7 @@ jobs:
             reelsEngine.scenes[sIdx].imageUrl = src;
             reelsEngine.scenes[sIdx].loadedImg = null;
             await reelsEngine.preloadSceneImages({ category: article.category });
+            jumpToSceneInPreview(sIdx);
             if (idxLabel) {
               StudioUI.toast(`Görsel #${idxLabel} Reels Sahne ${sIdx + 1}'e eklendi.`, 'success');
             }
@@ -3110,7 +3310,7 @@ jobs:
             });
           }
 
-          const editorial = await geminiAI.generateEditorialPackage(article);
+          const editorial = await geminiAI.generateEditorialPackage(article, aiTextSeed);
           document.getElementById('studioCategoryInput').value = article.category || 'OYUN HABERİ';
           document.getElementById('studioHeadlineInput').value = editorial.headline;
           document.getElementById('studioSummaryInput').value = editorial.summary;
@@ -3249,17 +3449,36 @@ jobs:
           document.getElementById('summaryCharCounter').textContent = `${e.target.value.length} karakter`;
         });
 
-        bind('btnRunAiSummary', 'click', async () => {
-          if (!selectedArticle) return;
-          StudioUI.toast('Haber analiz ediliyor ve özetleniyor...', 'info');
-          const res = await geminiAI.generateEditorialPackage(selectedArticle);
+        const regenerateAllScenesAI = async () => {
+          if (!selectedArticle) {
+            StudioUI.toast('Önce sol listeden bir haber seçin.', 'info');
+            return;
+          }
+          aiTextSeed++;
+          StudioUI.toast('✨ Her sahneye özel başlık ve özet AI ile oluşturuluyor...', 'info');
+          const res = await geminiAI.generateEditorialPackage(selectedArticle, aiTextSeed);
           document.getElementById('studioHeadlineInput').value = res.headline;
           document.getElementById('studioSummaryInput').value = res.summary;
           document.getElementById('studioCaptionInput').value = res.caption;
           document.getElementById('summaryCharCounter').textContent = `${res.summary.length} karakter`;
-          document.getElementById('btnApplyTextToStudios').click();
-          StudioUI.toast(res.source === 'gemini' ? 'Gemini AI özeti oluşturuldu!' : 'Türkçe çıkarımsal özet yenilendi!', 'success');
-        });
+
+          reelsEngine.intro.headline = res.headline;
+          reelsEngine.scenes.forEach((sc, i) => {
+            sc.title = res.scenes[i]?.title || res.headline;
+            sc.subtitle = res.scenes[i]?.subtitle || res.summary;
+          });
+          renderReelsScenesUI();
+          syncIntroOutroFromUI();
+          StudioUI.toast(
+            res.source === 'gemini'
+              ? '✅ Gemini AI her sahne için özgün başlık ve özet yazdı!'
+              : '✅ Her sahne için özgün başlık ve özet oluşturuldu!',
+            'success'
+          );
+        };
+
+        bind('btnRunAiSummary', 'click', regenerateAllScenesAI);
+        bind('btnAiWriteAllScenes', 'click', regenerateAllScenesAI);
 
         bind('btnApplyTextToStudios', 'click', () => {
           const headline = document.getElementById('studioHeadlineInput').value.trim();
@@ -3271,14 +3490,14 @@ jobs:
           reelsEngine.intro.headline = headline;
           reelsEngine.scenes[0].title = headline;
           reelsEngine.scenes[0].subtitle = sentences[0] || summary;
-          reelsEngine.scenes[1].title = `${category || 'ÖNE ÇIKAN'} ÖZETİ`;
-          reelsEngine.scenes[1].subtitle = summary;
-          reelsEngine.scenes[2].title = 'GET4GAMES.COM';
-          reelsEngine.scenes[2].subtitle = sentences[1] || summary;
+          reelsEngine.scenes[1].title = geminiAI.deriveSceneHeadlineFromSentence(sentences[1] || summary, { title: headline, category }, 1, aiTextSeed);
+          reelsEngine.scenes[1].subtitle = sentences[1] || summary;
+          reelsEngine.scenes[2].title = geminiAI.deriveSceneHeadlineFromSentence(sentences[2] || summary, { title: headline, category }, 2, aiTextSeed);
+          reelsEngine.scenes[2].subtitle = sentences[2] || sentences[1] || summary;
 
           renderReelsScenesUI();
           syncIntroOutroFromUI();
-          StudioUI.toast('Manşet ve özet Intro, Sahneler ve Outro ile güncellendi!', 'success');
+          StudioUI.toast('Manşet ve sahne bazlı özetler tüm sahnelere uygulandı!', 'success');
         });
 
         bind('btnCopyCaption', 'click', async () => {
