@@ -479,9 +479,6 @@
         }, 3400);
       }
 
-      /**
-       * HSL değerlerini her zaman geçerli 7 karakterli #RRGGBB hex rengine çevirir.
-       */
       static hslToHex(h, s, l) {
         const hue = ((Number(h) % 360) + 360) % 360;
         const sat = Math.max(0, Math.min(100, Number(s))) / 100;
@@ -500,9 +497,6 @@
         return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
       }
 
-      /**
-       * Hex, RGB veya HSL fark etmeksizin her rengi CanvasGradient.addColorStop uyumlu rgba() formatına çevirir.
-       */
       static colorWithAlpha(color, alpha = 1) {
         const a = Math.max(0, Math.min(1, Number(alpha)));
         const str = String(color || '#6366F1').trim();
@@ -768,7 +762,6 @@
 
     /**
      * 2. ÜRETKEN AI TASARIM SENTEZLEYİCİ & GEMINI AI ÖZET MOTORU
-     *    (Hazır şablon kullanmaz; sıfırdan renk paleti, animasyonlu vektör geometri, parçacıklar ve sahne düzeni üretir!)
      */
     class GeminiStudioAI {
       getApiKey() {
@@ -877,10 +870,6 @@ Haber Metni: ${(article.fullText || article.excerpt || '').slice(0, 3500)}`;
         return { ...fallback, source: 'extractive' };
       }
 
-      /**
-       * TAM ÜRETKEN AI REELS TASARIM MOTORU
-       * Sıfırdan HEX renk paleti, animasyonlu vektör geometri, yüzen çokgen parçacıklar ve sahne düzeni üretir.
-       */
       synthesizeProceduralBlueprint(article, seed = 1) {
         const text = `${article?.title || ''} ${article?.category || ''} ${article?.fullText || ''}`.toLowerCase();
         const hashBase = Array.from(text).reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, seed * 2654435761);
@@ -949,7 +938,6 @@ Haber Metni: ${(article.fullText || article.excerpt || '').slice(0, 3500)}`;
         const fontPair = fontPairs[(seed + Math.floor(rng(8) * fontPairs.length)) % fontPairs.length];
         const particleShape = particleShapes[(seed + Math.floor(rng(9) * particleShapes.length)) % particleShapes.length];
 
-        // 18 deterministik animasyonlu çokgen parçacık
         const particles = Array.from({ length: 18 }, (_, i) => ({
           x: rng(20 + i * 3),
           y: rng(21 + i * 3),
@@ -1372,6 +1360,34 @@ Kategori: ${article.category}
         return this.scenes.reduce((acc, s) => acc + (Number(s.duration) || 4), 0);
       }
 
+      /**
+       * CANLI ÖNİZLEME, WEBM VE MP4 DIŞA AKTARIM İÇİN TEK ORTAK SES PROFİLİ
+       */
+      getSynthConfig(mode) {
+        if (mode === 'cinematic') {
+          return {
+            stepSec: 0.42,
+            waveform: 'sine',
+            peakGain: 0.11,
+            notes: [110.0, 130.81, 146.83, 164.81, 196.0, 164.81, 146.83, 130.81]
+          };
+        }
+        if (mode === 'breaking') {
+          return {
+            stepSec: 0.22,
+            waveform: 'triangle',
+            peakGain: 0.11,
+            notes: [220.0, 220.0, 293.66, 220.0, 329.63, 293.66, 261.63, 220.0]
+          };
+        }
+        return {
+          stepSec: 0.26,
+          waveform: 'triangle',
+          peakGain: 0.11,
+          notes: [82.41, 82.41, 123.47, 82.41, 146.83, 110.0, 123.47, 164.81]
+        };
+      }
+
       async preloadSceneImages(meta = {}) {
         if (meta.category) this.category = meta.category;
         for (let i = 0; i < this.scenes.length; i++) {
@@ -1416,31 +1432,28 @@ Kategori: ${article.category}
             return;
           }
 
-          const stepMs = this.audioMode === 'breaking' ? 220 : this.audioMode === 'cinematic' ? 420 : 260;
-          const notes = this.audioMode === 'cinematic'
-            ? [110.0, 130.81, 146.83, 164.81, 196.0, 164.81, 146.83, 130.81]
-            : this.audioMode === 'breaking'
-              ? [220.0, 220.0, 293.66, 220.0, 329.63, 293.66, 261.63, 220.0]
-              : [82.41, 82.41, 123.47, 82.41, 146.83, 110.0, 123.47, 164.81];
+          const cfg = this.getSynthConfig(this.audioMode);
+          const stepMs = Math.round(cfg.stepSec * 1000);
+          if (this.currentTime === 0) this.beatStep = 0;
 
           const triggerBeat = () => {
             if (!this.audioCtx || !this.isPlaying) return;
             const now = this.audioCtx.currentTime;
             const osc = this.audioCtx.createOscillator();
             const gain = this.audioCtx.createGain();
-            osc.type = this.audioMode === 'cinematic' ? 'sine' : 'triangle';
-            osc.frequency.setValueAtTime(notes[this.beatStep % notes.length], now);
+            osc.type = cfg.waveform;
+            osc.frequency.setValueAtTime(cfg.notes[this.beatStep % cfg.notes.length], now);
 
             gain.gain.setValueAtTime(0.001, now);
-            gain.gain.exponentialRampToValueAtTime(0.11, now + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + (stepMs / 1000) * 0.88);
+            gain.gain.exponentialRampToValueAtTime(cfg.peakGain, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + cfg.stepSec * 0.88);
 
             osc.connect(gain);
             gain.connect(this.audioCtx.destination);
             if (this.streamDestNode) gain.connect(this.streamDestNode);
 
             osc.start(now);
-            osc.stop(now + stepMs / 1000);
+            osc.stop(now + cfg.stepSec);
 
             for (let i = 0; i < 16; i++) {
               this.eqLevels[i] = 0.2 + Math.abs(Math.sin(this.beatStep * 0.8 + i * 0.45)) * 0.75;
@@ -1472,7 +1485,10 @@ Kategori: ${article.category}
           this.lastFrameTs = now;
           const total = this.getTotalDuration();
           this.currentTime += dt;
-          if (this.currentTime >= total) this.currentTime = 0;
+          if (this.currentTime >= total) {
+            this.currentTime = 0;
+            this.beatStep = 0;
+          }
           this.renderFrame(this.currentTime);
           this.rafId = requestAnimationFrame(loop);
         };
@@ -1489,6 +1505,7 @@ Kategori: ${article.category}
 
       restart() {
         this.currentTime = 0;
+        this.beatStep = 0;
         this.renderFrame(0);
       }
 
@@ -1551,14 +1568,10 @@ Kategori: ${article.category}
         ctx.closePath();
       }
 
-      /**
-       * ANİMASYONLU VEKTÖR GEOMETRİ & PARÇACIK MOTORU
-       */
       renderAnimatedGeometries(ctx, W, H, timeSec, pal, geo) {
         const beatBoost = this.isPlaying ? (this.eqLevels[2] || 0.3) * 18 : Math.sin(timeSec * 2) * 8;
         ctx.save();
 
-        // 1. Ana Üretken Arka Plan Geometrisi
         if (geo.bgPattern === 'orbital_gyro') {
           const cx = W * 0.5;
           const cy = H * 0.33;
@@ -1572,7 +1585,6 @@ Kategori: ${article.category}
             ctx.stroke();
             ctx.setLineDash([]);
 
-            // Yörüngede dönen uydu düğümü
             const ang = timeSec * (idx % 2 === 0 ? 0.9 : -0.7) + idx * 2.1;
             const nx = cx + Math.cos(ang) * rad;
             const ny = cy + Math.sin(ang) * rad;
@@ -1597,7 +1609,6 @@ Kategori: ${article.category}
             ctx.lineTo(W, gy);
             ctx.stroke();
           }
-          // Yukarı-aşağı hareket eden neon lazer tarayıcı
           const laserY = 120 + ((Math.sin(timeSec * 1.3) + 1) * 0.5) * (H - 260);
           const laserGrad = ctx.createLinearGradient(0, laserY - 24, 0, laserY + 24);
           laserGrad.addColorStop(0, StudioUI.colorWithAlpha(pal.accent, 0));
@@ -1659,7 +1670,6 @@ Kategori: ${article.category}
             ctx.stroke();
           }
         } else {
-          // hud_radar
           const cx = W * 0.5;
           const cy = H * 0.36;
           [140, 240, 340].forEach((r) => {
@@ -1678,7 +1688,6 @@ Kategori: ${article.category}
           ctx.stroke();
         }
 
-        // 2. Yüzen Animasyonlu Çokgen Parçacıklar
         const particles = geo.particles || [];
         particles.forEach((pt) => {
           const px = (((pt.x + timeSec * pt.speedX) % 1) + 1) % 1 * W;
@@ -1712,7 +1721,6 @@ Kategori: ${article.category}
           }
         });
 
-        // 3. HUD Köşe Parantezleri
         if (geo.showCornerBrackets) {
           ctx.strokeStyle = StudioUI.colorWithAlpha(pal.accent, 0.7);
           ctx.lineWidth = 3.5;
@@ -1757,7 +1765,6 @@ Kategori: ${article.category}
           tc.textContent = `${fmt(timeSec)} / ${fmt(totalDur)}`;
         }
 
-        // Aktif AI Blueprint yoksa güvenli varsayılan oluştur
         const bp = this.aiBlueprint || {
           designName: 'AI Sentez #1: Yüzen Hero Sahne',
           palette: {
@@ -1801,20 +1808,17 @@ Kategori: ${article.category}
         ctx.globalAlpha = 1;
         ctx.textAlign = 'left';
 
-        // 1. Üretken AI Gradyan Arka Plan (Her zaman güvenli HEX/RGBA)
         const bgGrad = ctx.createLinearGradient(0, 0, W, H);
         bgGrad.addColorStop(0, pal.bg1);
         bgGrad.addColorStop(1, pal.bg2);
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        // 2. Animasyonlu Geometriler ve Parçacıklar
         this.renderAnimatedGeometries(ctx, W, H, timeSec, pal, geo);
 
         const layout = geo.layoutStructure;
         const slideOffsetY = (1 - easeOut) * 28;
 
-        // SAHNE MİMARİSİ 1: ÜST KİNETİK MANŞET / ALT SAHNE
         if (layout === 'top_kinetic_headline') {
           const titleFit = this.fitTextBlock(ctx, safeTitle, W - 88, 210, 42, 26, '900', headFont);
           ctx.fillStyle = pal.accent;
@@ -1839,10 +1843,7 @@ Kategori: ${article.category}
           ctx.restore();
           ctx.strokeStyle = pal.accent; ctx.lineWidth = 3.5;
           ctx.beginPath(); ctx.roundRect(44, imgY, W - 88, imgH, 24); ctx.stroke();
-        }
-
-        // SAHNE MİMARİSİ 2: MODÜLER AI BENTO (3 KUTULU)
-        else if (layout === 'modular_bento_ai') {
+        } else if (layout === 'modular_bento_ai') {
           const titleFit = this.fitTextBlock(ctx, safeTitle, W - 128, 185, 38, 24, '800', headFont);
           const box1H = 72 + titleFit.totalHeight;
           ctx.fillStyle = pal.surface;
@@ -1875,10 +1876,7 @@ Kategori: ${article.category}
           ctx.fillStyle = pal.textMuted;
           ctx.font = `500 ${subFit.size}px Inter, sans-serif`;
           subFit.lines.forEach((line, i) => ctx.fillText(line, 66, box3Y + 24 + subFit.size + i * subFit.lineHeight));
-        }
-
-        // SAHNE MİMARİSİ 3: TAM EKRAN SİNEMATİK HUD
-        else if (layout === 'full_cinematic_hud') {
+        } else if (layout === 'full_cinematic_hud') {
           this.drawCoverImg(ctx, img, 0, 0, W, H, 1.04 + progress * 0.1);
           const vign = ctx.createLinearGradient(0, 0, 0, H);
           vign.addColorStop(0, StudioUI.colorWithAlpha(pal.bg1, 0.78));
@@ -1888,7 +1886,6 @@ Kategori: ${article.category}
           ctx.fillStyle = vign;
           ctx.fillRect(0, 0, W, H);
 
-          // Animasyonlu geometrileri sahne üzerinde hafif parıltı olarak tekrar çiz
           this.renderAnimatedGeometries(ctx, W, H, timeSec, pal, geo);
 
           const cardX = 42, cardW = W - 84, cardBottom = H - 100, pad = 28, innerW = cardW - pad * 2;
@@ -1914,10 +1911,7 @@ Kategori: ${article.category}
           ctx.fillStyle = '#E4E4E7';
           ctx.font = `500 ${subFit.size}px Inter, sans-serif`;
           subFit.lines.forEach((line, i) => ctx.fillText(line, cardX + pad, sStart + subFit.size + i * subFit.lineHeight));
-        }
-
-        // SAHNE MİMARİSİ 4 & 5: YÜZEN HERO SAHNE / ÇAPRAZ DİNAMİK KESİM
-        else {
+        } else {
           const imgX = 44, imgY = 128, imgW = W - 88, imgH = 425;
           ctx.save();
           if (layout === 'diagonal_split_cut') {
@@ -1974,7 +1968,6 @@ Kategori: ${article.category}
           subFit.lines.forEach((line, i) => ctx.fillText(line, cardX + pad, subY + subFit.size + i * subFit.lineHeight));
         }
 
-        // Üst Sahne İlerleme Çubukları
         const isLightTheme = Boolean(pal.isLight);
         const barGap = 10;
         const barW = (W - 88 - barGap * (this.scenes.length - 1)) / this.scenes.length;
@@ -1993,7 +1986,6 @@ Kategori: ${article.category}
           }
         });
 
-        // Get4Games Marka Filigranı
         ctx.fillStyle = isLightTheme ? 'rgba(255,255,255,0.88)' : 'rgba(9, 9, 11, 0.82)';
         ctx.beginPath(); ctx.roundRect(44, 54, 236, 42, 10); ctx.fill();
         ctx.fillStyle = accent;
@@ -2002,7 +1994,6 @@ Kategori: ${article.category}
         ctx.font = '800 18px "Plus Jakarta Sans", Inter, sans-serif';
         ctx.fillText('GET4GAMES.COM', 82, 81);
 
-        // Sese Duyarlı Canlı Ekolayzır Çubukları
         const eqCount = 16;
         const eqW = 9;
         const eqGap = 8;
@@ -2018,6 +2009,9 @@ Kategori: ${article.category}
         }
       }
 
+      /**
+       * MP4 DIŞA AKTARIM SES OLUŞTURUCUSU — CANLI ÖNİZLEME İLE BİREBİR AYNI SENTEZLEYİCİ PROFİLİNİ KULLANIR
+       */
       async createAudioTrackBuffer(totalSeconds, mode) {
         if (mode === 'mute') return null;
         const sampleRate = 44100;
@@ -2030,26 +2024,28 @@ Kategori: ${article.category}
           const src = offline.createBufferSource();
           src.buffer = this.customAudioBuffer;
           src.loop = true;
-          src.connect(offline.destination);
+          const gain = offline.createGain();
+          gain.gain.value = 0.85;
+          src.connect(gain);
+          gain.connect(offline.destination);
           src.start(0);
           return await offline.startRendering();
         }
 
-        const stepSec = mode === 'breaking' ? 0.22 : mode === 'cinematic' ? 0.42 : 0.26;
-        const notes = [65.41, 65.41, 98.0, 65.41, 110.0, 82.41, 98.0, 130.81];
+        const cfg = this.getSynthConfig(mode);
         let step = 0;
-        for (let t = 0; t < totalSeconds; t += stepSec) {
+        for (let t = 0; t < totalSeconds; t += cfg.stepSec) {
           const osc = offline.createOscillator();
           const gain = offline.createGain();
-          osc.type = mode === 'cinematic' ? 'sine' : 'sawtooth';
-          osc.frequency.setValueAtTime(notes[step % notes.length], t);
+          osc.type = cfg.waveform;
+          osc.frequency.setValueAtTime(cfg.notes[step % cfg.notes.length], t);
           gain.gain.setValueAtTime(0.001, t);
-          gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + stepSec * 0.9);
+          gain.gain.exponentialRampToValueAtTime(cfg.peakGain, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + cfg.stepSec * 0.88);
           osc.connect(gain);
           gain.connect(offline.destination);
           osc.start(t);
-          osc.stop(t + stepSec);
+          osc.stop(t + cfg.stepSec);
           step++;
         }
         return await offline.startRendering();
@@ -2198,7 +2194,7 @@ Kategori: ${article.category}
               const totalSamples = aBuf.length;
               const leftCh = aBuf.getChannelData(0);
               const rightCh = aBuf.getChannelData(1);
-              const sliceSize = 22050;
+              const sliceSize = 4096;
 
               for (let offset = 0; offset < totalSamples; offset += sliceSize) {
                 if (encoderFatalError) throw encoderFatalError;
@@ -2235,7 +2231,7 @@ Kategori: ${article.category}
           pct.textContent = '100%';
           StudioUI.toast(
             aacSupported
-              ? 'Sesli & Animasyonlu MP4 Reels videosu indirildi!'
+              ? 'Önizleme ile birebir aynı sesli MP4 Reels videosu indirildi!'
               : 'MP4 video indirildi (Tarayıcı AAC desteklemediği için sesli çıktı için WebM önerilir).',
             'success'
           );
@@ -2301,7 +2297,7 @@ Kategori: ${article.category}
 
         const blob = new Blob(chunks, { type: 'video/webm' });
         StudioUI.downloadBlob(blob, `get4games-ai-reels-${Date.now()}.webm`);
-        StudioUI.toast('Sesli & Animasyonlu WebM Reels videosu indirildi!', 'success');
+        StudioUI.toast('Önizleme ile birebir aynı sesli WebM Reels videosu indirildi!', 'success');
 
         setTimeout(() => {
           box.classList.add('hidden');
@@ -2475,9 +2471,6 @@ jobs:
           if (l4) l4.textContent = blueprint.fxLabel || 'Çokgen Parçacıklar';
         };
 
-        /**
-         * ÜRETKEN AI TASARIM ÜRETİCİ (SIFIRDAN ÖZGÜN REELS TASARIMI & ANİMASYONLU GEOMETRİ SENTEZLER)
-         */
         const generateNewAiDesign = async (notify = true) => {
           if (!selectedArticle) {
             StudioUI.toast('Önce sol listeden bir haber seçin.', 'info');
